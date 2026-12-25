@@ -31,3 +31,12 @@ test('the website fits a narrow viewport', async ({page}) => {
   await page.goto(site.href);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
+
+test('magnifying the right edge keeps the handle on screen', async ({page}) => {
+  await page.goto(site.href);
+  const screenshot = page.locator('.hero .shot');
+  const bounds = await screenshot.boundingBox();
+  await screenshot.hover({position: {x: bounds.width - 2, y: bounds.height / 2}});
+  await expect(page.locator('#lens')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(page.viewportSize().width);
+});
