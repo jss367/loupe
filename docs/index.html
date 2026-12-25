@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Loupe · Inspect AI conversations and agent behavior</title>
+  <meta name="description" content="Follow an AI agent’s tool calls, review its answers and compare your judgments with an evaluator’s. Loupe runs locally on your computer.">
+  <link rel="canonical" href="https://jss367.github.io/loupe/">
+  <link rel="icon" href="loupe.png">
+  <meta property="og:title" content="Loupe · Inspect AI conversations and agent behavior">
+  <meta property="og:image" content="https://jss367.github.io/loupe/review.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="page.js" defer></script>
+</head>
+<body>
+  <header>
+    <a class="brand" href="./"><img src="loupe.png" width="42" height="42" alt="">Loupe</a>
+    <nav aria-label="Main">
+      <a href="#tour">Features</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/jss367/loupe">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="headline">
+      <div>
+        <h1 id="headline">See what your<br>agent <em>really did.</em></h1>
+        <p>Open an AI conversation in Loupe. Follow each tool call, check the result, and see whether the agent’s answer holds up.</p>
+        <a class="install" href="#install">Install Loupe <span aria-hidden="true">↓</span></a>
+        <span class="requirements">Runs locally · Python 3.10+</span>
+      </div>
+      <figure>
+        <a class="shot" href="review.png" aria-label="Enlarge a sample conversation and review in Loupe">
+          <img src="review.png" width="1440" height="1040" alt="A photo export kept the GPS coordinates. The agent said it removed them. The reviewer flagged the mistake.">
+          <span id="lens" hidden></span>
+        </a>
+        <figcaption>The agent says it removed the GPS coordinates. Check the export log.</figcaption>
+      </figure>
+    </section>
+
+    <section id="tour" aria-label="Features">
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 9h6m-6 3h3"/></svg>
+        <h2>Find the right exchange</h2>
+        <p>Search the whole dataset for a phrase or tool name. Jump to the matching message and read what happened around it.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM14 3v5h5M9 14l2 2 4-5"/></svg>
+        <h2>Make your own call</h2>
+        <p>Hide the labels before you read. Record your judgment, quote the evidence, then compare your notes with another reviewer’s.</p>
+      </div>
+      <div>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h11m4 0h3M3 12h3m4 0h11M3 18h8m4 0h6"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="13" cy="18" r="2"/></svg>
+        <h2>Use your own data</h2>
+        <p>Open chat logs, agent traces, or Inspect evaluations on your computer. Loupe also reads CSV, JSON, JSONL, and Parquet files.</p>
+      </div>
+    </section>
+
+    <section class="breakdown" aria-labelledby="compare">
+      <div>
+        <h2 id="compare">Where do the labels<br>and judge disagree?</h2>
+        <p>In this fictional dataset, an automated judge disagreed with the labels on three of twelve tasks. Loupe groups the disagreements by task and model.</p>
+        <p>Each square in the app opens the original conversation. Read the evidence to decide whether the judge or the label needs correcting.</p>
+      </div>
+      <a class="shot" href="breakdown.png" aria-label="Enlarge the breakdown of disagreements">
+        <img loading="lazy" src="breakdown.png" width="1200" height="770" alt="One disagreement each in photos, reports, and scheduling. Colored squares show which records to check for each model.">
+      </a>
+    </section>
+
+    <section id="install">
+      <div>
+        <h2>Install Loupe</h2>
+        <p>With Git and Python 3.10 or newer, run these commands in a macOS or Linux terminal. They start Loupe with a small set of fictional conversations.</p>
+        <a href="https://github.com/jss367/loupe#quick-start">Read the setup guide ↗</a>
+      </div>
+      <div>
+        <div class="terminal">
+          <div><span>Terminal</span><button hidden type="button" aria-live="polite">Copy commands</button></div>
+          <pre tabindex="0"><code>git clone https://github.com/jss367/loupe.git
+cd loupe
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python server.py --conversations examples/conversations.json</code></pre>
+        </div>
+        <p>Open <a href="http://127.0.0.1:8787/">127.0.0.1:8787</a> in your browser. Choose <strong>Open dataset</strong> to try your own files. To stop Loupe, press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal.</p>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="https://juliussimonelli.com/">Julius Simonelli</a>
+    <a href="https://github.com/jss367/loupe/issues">Report an issue ↗</a>
+  </footer>
+</body>
+</html>
