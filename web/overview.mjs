@@ -1,6 +1,7 @@
 import {savedInvestigations} from './investigation-model.mjs';
 import {renderLeaderboard} from './monitor-leaderboard.mjs';
 import {safeHref, setupFlow} from './overview-flow.mjs';
+import {showCountRecords} from './overview-records.mjs';
 import {hasPromptHistory} from './prompt-history.mjs';
 import {showFrameCaption, showPlaceFrame} from './overview-frame.mjs';
 import {showScoreChart} from './overview-scores.mjs';
@@ -171,7 +172,7 @@ function show({stages, group_colors = {}, flow}, work) {
       showScoreChart($('flow-scores'), frame, (run, candidate) =>
         '/oversight/prompts?' + new URLSearchParams({work:picker.value, run:String(run), candidate}));
       showPlaceFrame($('place-frame'), frame, place, names, openRecords);
-    });
+    }, {showRecords:showCountRecords});
   openRecords = openCount;
 
   // A malformed work item is left out and named above the diagram, so one bad entry doesn't hide the rest.

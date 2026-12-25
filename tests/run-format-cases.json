@@ -1975,5 +1975,2331 @@
    ]
   },
   "error": "A revision citation needs a positive message number or a nonempty quote."
+ },
+ {
+  "name": "replay: steps with counts and marks",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "replay: times, spans and series",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "time": {
+     "label": "Hours",
+     "unit": "h"
+    },
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     },
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 1.5
+     }
+    ],
+    "spans": [
+     {
+      "stage": "train",
+      "label": "job 1",
+      "start": 0.5,
+      "end": 1.5,
+      "waited_from": 0,
+      "status": "failed",
+      "detail": "Out of memory."
+     }
+    ],
+    "series": [
+     {
+      "label": "Spend",
+      "unit": "USD",
+      "limit": 10,
+      "limit_label": "Budget",
+      "points": [
+       {
+        "at": 0,
+        "value": 0
+       },
+       {
+        "at": 1,
+        "value": 4
+       }
+      ]
+     },
+     {
+      "label": "Score",
+      "best": "higher",
+      "points": [
+       {
+        "at": 1,
+        "value": 0.5,
+        "label": "A"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "replay: a count that ends at its stage",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Count",
+      "transfers": [
+       {
+        "source": "score",
+        "count": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "replay: not an object",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": [
+    {
+     "label": "Train",
+     "transfers": [
+      {
+       "source": "train",
+       "target": "score",
+       "count": 3,
+       "unit": "models",
+       "carries": "model"
+      }
+     ],
+     "marks": [
+      {
+       "stage": "score",
+       "text": "best 0.5",
+       "highlight": true
+      }
+     ]
+    }
+   ]
+  },
+  "error": "A replay needs a nonempty steps array."
+ },
+ {
+  "name": "replay: no steps",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": []
+   }
+  },
+  "error": "A replay needs a nonempty steps array."
+ },
+ {
+  "name": "replay: step without a label",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 needs a label, and its detail and iteration must be text."
+ },
+ {
+  "name": "replay: step with a numeric iteration",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "iteration": 1
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 needs a label, and its detail and iteration must be text."
+ },
+ {
+  "name": "replay: empty step",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     },
+     {
+      "label": "Nothing"
+     }
+    ]
+   }
+  },
+  "error": "Replay step 2 needs a transfer or a mark."
+ },
+ {
+  "name": "replay: null transfers",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Nothing",
+      "transfers": null,
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 needs a transfer or a mark."
+ },
+ {
+  "name": "replay: undeclared stage",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Move",
+      "transfers": [
+       {
+        "source": "plan",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 has a transfer that does not start at a declared stage or follow a declared connection."
+ },
+ {
+  "name": "replay: undeclared connection",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Move",
+      "transfers": [
+       {
+        "source": "score",
+        "target": "score",
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 has a transfer that does not start at a declared stage or follow a declared connection."
+ },
+ {
+  "name": "replay: a list as a stage",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Move",
+      "transfers": [
+       {
+        "source": [
+         "train"
+        ],
+        "count": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 has a transfer that does not start at a declared stage or follow a declared connection."
+ },
+ {
+  "name": "replay: fractional count",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Move",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 1.5
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 transfers need a nonnegative whole count, text for lane, unit, and detail, and carries of data, prompt, model, or score."
+ },
+ {
+  "name": "replay: unknown carried kind",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Move",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 1,
+        "carries": "gold"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 transfers need a nonnegative whole count, text for lane, unit, and detail, and carries of data, prompt, model, or score."
+ },
+ {
+  "name": "replay: mark without text",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Note",
+      "marks": [
+       {
+        "stage": "train"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 marks need a declared stage, text, and a true or false highlight."
+ },
+ {
+  "name": "replay: mark with a text highlight",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Note",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "x",
+        "highlight": "yes"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 marks need a declared stage, text, and a true or false highlight."
+ },
+ {
+  "name": "replay: times out of order",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 2
+     },
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 1
+     }
+    ]
+   }
+  },
+  "error": "Replay step 2 at must be a number no earlier than the step before it."
+ },
+ {
+  "name": "replay: a text time",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": "2"
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 at must be a number no earlier than the step before it."
+ },
+ {
+  "name": "replay: some steps without a time",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 1
+     },
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Give every replay step an at time, or none."
+ },
+ {
+  "name": "replay: time as text",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     }
+    ],
+    "time": "hours"
+   }
+  },
+  "error": "A replay’s time needs text for its label and unit."
+ },
+ {
+  "name": "replay: spans as an object",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "spans": {}
+   }
+  },
+  "error": "A replay’s spans must be an array."
+ },
+ {
+  "name": "replay: series as null",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "series": null
+   }
+  },
+  "error": "A replay’s series must be an array."
+ },
+ {
+  "name": "replay: spans without times",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     }
+    ],
+    "spans": [
+     {
+      "stage": "train",
+      "label": "job",
+      "start": 0,
+      "end": 1
+     }
+    ]
+   }
+  },
+  "error": "A replay with spans or series needs an at time on every step."
+ },
+ {
+  "name": "replay: span that ends before it starts",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "spans": [
+     {
+      "stage": "train",
+      "label": "job",
+      "start": 2,
+      "end": 1
+     }
+    ]
+   }
+  },
+  "error": "Replay span 1 needs a declared stage, a label, and a start no later than its end. Its waited_from must be no later than its start, its status one an event can have, and its detail text."
+ },
+ {
+  "name": "replay: span that waited after it started",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "spans": [
+     {
+      "stage": "train",
+      "label": "job",
+      "start": 1,
+      "end": 2,
+      "waited_from": 1.5
+     }
+    ]
+   }
+  },
+  "error": "Replay span 1 needs a declared stage, a label, and a start no later than its end. Its waited_from must be no later than its start, its status one an event can have, and its detail text."
+ },
+ {
+  "name": "replay: span with an unknown status",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "spans": [
+     {
+      "stage": "train",
+      "label": "job",
+      "start": 1,
+      "end": 2,
+      "status": "cancelled"
+     }
+    ]
+   }
+  },
+  "error": "Replay span 1 needs a declared stage, a label, and a start no later than its end. Its waited_from must be no later than its start, its status one an event can have, and its detail text."
+ },
+ {
+  "name": "replay: span at an undeclared stage",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "spans": [
+     {
+      "stage": "plan",
+      "label": "job",
+      "start": 1,
+      "end": 2
+     }
+    ]
+   }
+  },
+  "error": "Replay span 1 needs a declared stage, a label, and a start no later than its end. Its waited_from must be no later than its start, its status one an event can have, and its detail text."
+ },
+ {
+  "name": "replay: series without points",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "series": [
+     {
+      "label": "Spend",
+      "points": []
+     }
+    ]
+   }
+  },
+  "error": "Replay series 1 needs a label and points in time order, each with an at and a value. Its limit must be a number and its best higher or lower."
+ },
+ {
+  "name": "replay: series out of order",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "series": [
+     {
+      "label": "Spend",
+      "points": [
+       {
+        "at": 2,
+        "value": 1
+       },
+       {
+        "at": 1,
+        "value": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay series 1 needs a label and points in time order, each with an at and a value. Its limit must be a number and its best higher or lower."
+ },
+ {
+  "name": "replay: series with a text value",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "series": [
+     {
+      "label": "Spend",
+      "points": [
+       {
+        "at": 2,
+        "value": "1"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay series 1 needs a label and points in time order, each with an at and a value. Its limit must be a number and its best higher or lower."
+ },
+ {
+  "name": "replay: series with an unknown best",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "at": 0
+     }
+    ],
+    "series": [
+     {
+      "label": "Score",
+      "best": "max",
+      "points": [
+       {
+        "at": 2,
+        "value": 1
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay series 1 needs a label and points in time order, each with an at and a value. Its limit must be a number and its best higher or lower."
+ },
+ {
+  "name": "replay: a run without declared stages",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Count",
+      "transfers": [
+       {
+        "source": "score",
+        "count": 2
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "replay: links, resources and notes",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "links": [
+       {
+        "label": "Report",
+        "url": "https://example.com/report"
+       }
+      ],
+      "resources": [
+       "report"
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ],
+    "notes": [
+     "Queue waits are not recorded."
+    ]
+   }
+  },
+  "error": null
+ },
+ {
+  "name": "replay: link without a web URL",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "links": [
+       {
+        "label": "Report",
+        "url": "javascript:alert(1)"
+       }
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 links need a label and a web URL."
+ },
+ {
+  "name": "replay: links as an object",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ],
+      "links": {
+       "label": "Report",
+       "url": "https://example.com"
+      }
+     }
+    ]
+   }
+  },
+  "error": "Replay step 2 links need a label and a web URL."
+ },
+ {
+  "name": "replay: resources as text",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "resources": "report"
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 resources must be a list of resource IDs."
+ },
+ {
+  "name": "replay: a numeric resource",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ],
+      "resources": [
+       3
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  "error": "Replay step 1 resources must be a list of resource IDs."
+ },
+ {
+  "name": "replay: notes as text",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ],
+    "notes": "No waits"
+   }
+  },
+  "error": "A replay’s notes must be a list of text."
+ },
+ {
+  "name": "replay: an empty note",
+  "run": {
+   "name": "Run",
+   "stages": [
+    {
+     "id": "train",
+     "next": [
+      "score"
+     ]
+    },
+    {
+     "id": "score",
+     "next": [
+      {
+       "to": "train",
+       "loop": true
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "replay": {
+    "steps": [
+     {
+      "label": "Train",
+      "transfers": [
+       {
+        "source": "train",
+        "target": "score",
+        "count": 3,
+        "unit": "models",
+        "carries": "model"
+       }
+      ],
+      "marks": [
+       {
+        "stage": "score",
+        "text": "best 0.5",
+        "highlight": true
+       }
+      ]
+     },
+     {
+      "label": "Note",
+      "iteration": "1",
+      "marks": [
+       {
+        "stage": "train",
+        "text": "done"
+       }
+      ]
+     }
+    ],
+    "notes": [
+     ""
+    ]
+   }
+  },
+  "error": "A replay’s notes must be a list of text."
  }
 ]

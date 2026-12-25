@@ -1678,6 +1678,7 @@ The files in detail:
 - `download_example.py` downloads the pinned example dataset.
 - `web/oversight.html` and `web/oversight.mjs` contain the Oversight page, which draws the stages and connections a run file declares. It validates run files with `web/run-format.mjs`.
 - `web/batch-compare.mjs` draws the Oversight page's attempts-per-stage histograms and its item-by-item comparison of two batches. `web/batch-pairs.mjs` holds the arithmetic behind them: pairing rows by ID, the sign test, and the seeded bootstrap. `tests/batch-pairs.test.mjs` and `tests/batch-pairs.spec.mjs` cover them.
+- `web/overview-flow.mjs`, `web/overview-frame.mjs`, and `web/replay.css` play a replay on the diagram for both Oversight pages: counts that move along the connections, marks under the stages, and the caption of the frame on view. `web/run-timeline.mjs` draws the time axis of a run's own replay. `tests/overview-flow.test.mjs` and `tests/run-timeline.test.mjs` cover them.
 - `web/stage-diagram.mjs` and `web/stage-diagram.css` draw the pipeline diagram for both Oversight pages: the stages, the connections, the key, the fit to the window's width, and the panel for the selected stage. `tests/stage-diagram.test.mjs` covers its layout and scaling rules, and `tests/stage-diagram.spec.mjs` checks in a browser that the two pages draw a stage the same way.
 - `loupe_core/formats/trajectory_pairs.py` reads matched pair rows and aligns two linked trajectories for **Compare twins**.
 - `export_gepa.py` reads GEPA runs and writes the standalone GEPA page from `web/gepa_viewer.html`; `tests/test_export_gepa.py` covers it, and `examples/gepa/` holds synthetic runs. The page is one file, so `export_gepa.py` places `web/gepa-model.mjs` and `web/prompt-diff.mjs` inside its script. `tests/gepa-model.test.mjs` covers `web/gepa-model.mjs`.
@@ -3151,6 +3152,51 @@ An event can record what its step cost with `cost_usd`, a nonnegative USD amount
 
 Each oversight event can include evidence links in a `links` array, for example `[{"label":"Open the training pairs","url":"/catalog?dataset=training-pairs"}]`. Select the stage and iteration to follow links to a dataset, a saved prompt comparison, or an evaluation report.
 
+#### Replay a run on its own stages
+
+A run can carry a replay of itself, so a reader steps through what happened in order instead of reading the events stage by stage. Add a `replay` object to the run file, or to the `run.json` of an [experiment folder](#compare-checkpoints-and-trace-their-inputs). **Replay** then appears above the map with the controls that the [overview's replay](#oversight-overview) has: **Play**, **Backward**, **Forward**, a speed, and a **Frame** slider.
+
+```json
+"replay": {
+  "time": {"label": "Run time", "unit": "h"},
+  "notes": ["The run did not record how long the agent spent on each decision."],
+  "steps": [
+    {"label": "Queue run A", "detail": "Labels only, for 200 steps.", "at": 0.3, "iteration": "A",
+     "transfers": [{"source": "check", "target": "train", "count": 1, "unit": "training job", "carries": "data"}]},
+    {"label": "Run A scores 0.58 on dev", "at": 1.7, "iteration": "A", "resources": ["run-a"],
+     "transfers": [{"source": "evaluate", "target": "decide", "count": 1, "unit": "score", "carries": "score"}],
+     "marks": [{"stage": "evaluate", "text": "run A 0.58", "highlight": true}]}
+  ],
+  "spans": [
+    {"stage": "train", "label": "Run A", "waited_from": 0.3, "start": 0.4, "end": 1.5, "status": "recorded"}
+  ],
+  "series": [
+    {"label": "Spend", "unit": "USD", "limit": 100, "limit_label": "Budget",
+     "points": [{"at": 0, "value": 0}, {"at": 1.5, "value": 19.0}]},
+    {"label": "Dev score", "best": "higher",
+     "points": [{"at": 1.7, "value": 0.58, "label": "Run A"}]}
+  ]
+}
+```
+
+`steps` lists the frames in order. Each frame has a `label` and at least one transfer or mark, and can add a `detail` sentence.
+
+- A transfer moves a `count` from a `source` stage along a connection that the run declares to a `target` stage. Leave `target` out for a count that ends at its stage. `unit`, `lane`, `carries`, and `detail` mean what they mean in the overview's replay: the noun the count counts, a named track for counts that travel side by side, a picture of what the count is (`data`, `prompt`, `model`, or `score`), and a sentence the stage panel shows.
+- A mark writes `text` under a `stage`, and the text stays there until a later frame marks that stage again. Use it for a running value, such as the best score so far. `highlight: true` makes the mark stand out on the frame that sets it.
+- `iteration` names the iteration the frame belongs to, with the same text the run's events use. While **Show the iteration of the frame on view** is checked, the page selects that iteration as the replay moves, so the map and the stage panel list that iteration's events. Choosing an iteration yourself moves the replay to its first frame.
+- `links` lists evidence links as an event's `links` do. In an experiment folder, `resources` lists the IDs of the folder's resources behind the frame, and each opens under **Run resources**.
+
+Select a stage or a connection to read what the current frame moved through it, in the panel beside the map. A stage or connection declared `optional` shows on the map when the replay uses it.
+
+Give every frame an `at` time to add a **Timeline** under the map. `at` is a number on any scale you choose, such as hours since the run started, and frames must be in time order. `time` names the axis and its unit. The timeline has a cursor at the current frame, and it draws two more things when the file has them.
+
+- `spans` are pieces of work that take time, such as a training job. Each names its `stage`, a `label`, and its `start` and `end`. `waited_from` is when it was queued, and the wait shows as a thin line before the bar. `status` takes the values an event's status can, and `detail` adds a line to the bar's tooltip. Spans of one stage share a band and stack when they overlap, so you can see how many ran at once.
+- `series` are numbers that change over the run, such as money spent. Each has a `label`, an optional `unit`, and `points` in time order with an `at`, a `value`, and an optional `label`. `limit` draws a line at a ceiling such as a budget, named by `limit_label`. With `best` set to `higher` or `lower`, each point is drawn as a dot, a stepped line follows the best value so far, and the row reads the best value at the cursor.
+
+Under the timeline, **In progress** lists the spans that are waiting or running at the cursor. Select a bar, a point, or any time on the timeline to move the replay to the last frame at or before it.
+
+`notes` lists what the replay cannot show, and stays in view on every frame. `loupe.py check` applies the same rules as the page: a transfer must follow a declared connection, frame times must not go backwards, and spans and series need a time on every frame.
+
 #### Review a prompt update across rounds
 
 On **Oversight**, expand a round to read the scorer’s critique, follow its cited
@@ -3319,7 +3365,7 @@ To export another experiment, use `"format": "loupe.run.v1"` with the same stage
 - A checkpoint can give `intervals` keyed by metric ID, each `[low, high]`, such as a bootstrap confidence interval. The history shows them beside the values and the trend draws them as bars. Name their confidence level once with `interval_level`, such as `0.95`.
 - `differences` lists comparisons that the experiment measured itself, such as a paired bootstrap over the same examples. Each has `from` and `to` checkpoint IDs, a `metric`, the `value` of to minus from, and an optional `interval`. The comparison table lists the selected metric's differences. When you choose two checkpoints with a reported difference, in either order, the change uses it, and an interval that includes zero reads as no clear change.
 
-The [agent loop example](examples/agent-loop/run.json) uses all of these. It is a synthetic run in which an agent checks a premise, trains, evaluates, and decides what to try next under a budget. Its `session.jsonl` is a synthetic [Claude Code session log](#claude-code-session-logs) that the events cite.
+The [agent loop example](examples/agent-loop/run.json) uses all of these. It is a synthetic run in which an agent checks a premise, trains, evaluates, and decides what to try next under a budget. It also carries a [replay](#replay-a-run-on-its-own-stages) with a timeline of its training jobs, its spend against the budget, and its dev score. Its `session.jsonl` is a synthetic [Claude Code session log](#claude-code-session-logs) that the events cite.
 
 ```sh
 python3 loupe.py open-run examples/agent-loop

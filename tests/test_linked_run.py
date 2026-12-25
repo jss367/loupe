@@ -57,6 +57,15 @@ class AgentLoopRunTests(unittest.TestCase):
         session = next(r for r in linked["resources"] if r["id"] == "session")
         self.assertEqual(len(next(iter(session["records"].values()))["messages"]), 7)
 
+    def test_a_replay_frame_names_only_resources_the_run_lists(self):
+        self.assertEqual(self.manifest["replay"]["steps"][0]["resources"], ["base"])
+        for resources in (["missing"], "base", [7]):
+            with self.subTest(resources=resources):
+                manifest = copy.deepcopy(self.manifest)
+                manifest["replay"]["steps"][0]["resources"] = resources
+                with self.assertRaisesRegex(ValueError, "Replay step names an unknown resource"):
+                    self.load(manifest)
+
     def test_reject_bad_lineage_intervals_and_differences(self):
         for changes in (
             {"checkpoints": {4: {"inputs": ["missing"]}}},

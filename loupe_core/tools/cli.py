@@ -356,17 +356,22 @@ def oversight_page(run, server_url, *, linked=None):
                         '<style>' + css + '</style>')
     html = html.replace('<link rel="stylesheet" href="/stage-diagram.css">',
                         '<style>' + (WEB / "stage-diagram.css").read_text() + '</style>')
+    html = html.replace('<link rel="stylesheet" href="/replay.css">',
+                        '<style>' + (WEB / "replay.css").read_text() + '</style>')
     html = html.replace('<script src="/nav.js"></script>', '')
-    diff = (WEB / "prompt-diff.mjs").read_text().split("export {")[0]
-    # The page's modules are inlined in place of their imports, without their export keywords.
+    # The page's modules are inlined in place of their imports, without their export keywords. A module goes where
+    # the script first imports it, and the other imports of it are removed. A module that imports another is inlined
+    # before it, so the imports it brings are found.
     script = (WEB / "oversight.mjs").read_text()
-    # batch-compare.mjs imports batch-pairs.mjs, so it is inlined first.
-    for module in ("batch-compare.mjs", "batch-pairs.mjs", "run-format.mjs", "stage-diagram.mjs"):
-        body = re.sub(r"^export ", "", (WEB / module).read_text(), flags=re.MULTILINE)
-        found = re.search(r"^import \{[^}]*\} from './" + re.escape(module) + "';$", script, flags=re.MULTILINE)
+    bodies = {module: re.sub(r"^export ", "", (WEB / module).read_text(), flags=re.MULTILINE)
+              for module in ("overview-frame.mjs", "overview-flow.mjs", "run-timeline.mjs", "batch-compare.mjs",
+                             "batch-pairs.mjs", "run-format.mjs", "stage-diagram.mjs")}
+    bodies["prompt-diff.mjs"] = (WEB / "prompt-diff.mjs").read_text().split("export {")[0]
+    for module, body in bodies.items():
+        imports = re.compile(r"^import \{[^}]*\} from './" + re.escape(module) + r"';$", flags=re.MULTILINE)
+        found = imports.search(script)
         if found:
-            script = script[:found.start()] + body + script[found.end():]
-    script = script.replace("import {tokenize, diffTokens} from './prompt-diff.mjs';", diff)
+            script = script[:found.start()] + body + imports.sub("", script[found.end():])
     payload = json.dumps(run, ensure_ascii=True, allow_nan=False).replace("<", r"\u003c")
     start = "try { show(JSON.parse($('embedded-run').textContent)); } catch (error) { $('error').textContent = error.message; }"
     embedded = '<script type="application/json" id="embedded-run">' + payload + '</script>'

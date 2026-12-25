@@ -1,6 +1,9 @@
 import {tokenize, diffTokens} from './prompt-diff.mjs';
 import {showAttemptSpread, showPairs} from './batch-compare.mjs';
 import {textField, evidenceUrl, validate, validateBatch, validateUnit} from './run-format.mjs';
+import {setupFlow} from './overview-flow.mjs';
+import {showFrameCaption, showPlaceFrame} from './overview-frame.mjs';
+import {drawTimeline, frameAt} from './run-timeline.mjs';
 import {describePlace, drawDiagram, drawLegend, edgeKey, fitDiagram, resultsLine, setFailedCount, setStageLines,
   setupPanel, stageConnections, stageKey, stageLabel, teamColors} from './stage-diagram.mjs';
 // A run file declares its own stages and the connections between them, so this page can
@@ -14,11 +17,14 @@ let diagram;
 function stageGraph(run) {
   // An optional stage that this run never used stays off its map, with the connections into and out of it.
   // Events name stages, not connections, so a connection declared optional itself shows only when the run's
-  // `flow` sends counts along it.
-  const used = new Set(run.events.map(event => event.stage));
-  const stages = (run.stages ?? [...used].map(id => ({id}))).filter(s => !s.optional || used.has(s.id));
+  // `flow` or its replay sends counts along it. A stage that only the replay names counts as used.
   const list = value => Array.isArray(value) ? value : [];
-  const sent = new Set(list(run.flow?.steps).flatMap(step => list(step?.transfers))
+  const frames = list(run.replay?.steps), moved = frames.flatMap(step => list(step?.transfers));
+  const used = new Set([...run.events.map(event => event.stage), ...moved.flatMap(transfer => [transfer?.source, transfer?.target]),
+    ...frames.flatMap(step => list(step?.marks)).map(mark => mark?.stage), ...list(run.replay?.spans).map(span => span?.stage)]);
+  const eventStages = new Set(run.events.map(event => event.stage));
+  const stages = (run.stages ?? [...eventStages].map(id => ({id}))).filter(s => !s.optional || used.has(s.id));
+  const sent = new Set([...list(run.flow?.steps).flatMap(step => list(step?.transfers)), ...moved]
     .map(transfer => edgeKey(transfer?.source, transfer?.target)));
   const edges = stageConnections(stages).filter(edge => !edge.optional || sent.has(edgeKey(edge.from, edge.to)));
   return {stages, edges, labels: new Map(stages.map(s => [s.id, stageLabel(s)]))};
@@ -340,6 +346,11 @@ function promptList(events) {
 // eslint-disable-next-line no-unassigned-vars
 let resourceLink, run, selected, visible = [], loadId = 0;
 let eventIds, rounds;
+// A run may carry a replay of itself in `replay`: frames that move counts along the run's own connections, a time
+// for each frame, spans of work, and series of numbers. overview-flow.mjs plays the frames on the map, as it plays a
+// work item's recorded counts on the overview, and run-timeline.mjs draws the time axis under the map.
+// `frameOnView` is the frame the replay shows, and `settling` is true while a newly opened run shows its first frame.
+let player = null, timeline = null, frameOnView = null, settling = false;
 // The overview links here with ?work=<id> and optionally &stage= and &iteration= to open the run
 // that its work index names for that work item. The first run shown selects that stage and iteration.
 const workLink = new URLSearchParams(location.search);
@@ -423,6 +434,7 @@ function inspectConnection(key, focus = false) {
     ends.append(open);
   }
   $('events').replaceChildren(element('p', 'A run records its events at stages. Select a stage this connection joins to read them.'), ends);
+  showPlaceFrame($('place-frame'), frameOnView, selected, diagram.names);
   if (focus) reveal($('stage'));
 }
 function inspect(id, focus = false) {
@@ -430,6 +442,7 @@ function inspect(id, focus = false) {
   diagram.select(selected);
   $('stage').textContent = graph.labels.get(id);
   showStageDescription(id);
+  showPlaceFrame($('place-frame'), frameOnView, selected, diagram.names);
   const comparison = run.stages?.find(stage => stage.id === id)?.compare;
   const events = visible.filter(event => event.stage === id);
   $('events').replaceChildren();
@@ -517,8 +530,74 @@ function draw() {
   if (!failed.length) $('issues').append(element('p', 'No failures reported in this selection.'));
   inspectPlace(selected ?? stageKey(failed[0]?.stage ?? visible[0].stage));
 }
+// The replay's frame as the run file wrote it. A frame can play as several moves, and each keeps its frame's number.
+const recordedStep = frame => frame ? run.replay.steps[frame.steps[frame.index].frame] : null;
+// Links and experiment resources that a frame names, under the replay's controls.
+function showFrameSources(step) {
+  const holder = $('flow-resources');
+  holder.replaceChildren();
+  for (const link of step?.links ?? []) {
+    const anchor = element('a', link.label);
+    anchor.href = evidenceUrl(link, document.documentElement.dataset.readerOrigin || location.origin);
+    holder.append(anchor);
+  }
+  if (resourceLink) for (const id of step?.resources ?? []) holder.append(resourceLink(id));
+}
+function showReplayFrame(frame) {
+  frameOnView = frame;
+  showFrameCaption($('flow-frame'), frame);
+  const step = recordedStep(frame);
+  timeline?.setCursor(step?.at ?? null);
+  showFrameSources(step);
+  // The page follows the replay into the frame's iteration, so the map and the stage panel show that iteration's events.
+  const iteration = step?.iteration;
+  if (!settling && $('flow-follow').checked && rounds.has(iteration) && $('iteration').value !== iteration) {
+    $('iteration').value = iteration;
+    draw();
+  } else showPlaceFrame($('place-frame'), frame, selected, diagram.names);
+}
+// Move the replay to the first frame of an iteration, unless it is on a frame of that iteration already.
+function seekIteration(iteration) {
+  if (!player || !iteration || recordedStep(frameOnView)?.iteration === iteration) return;
+  const first = run.replay.steps.findIndex(step => step.iteration === iteration);
+  if (first >= 0) player.seek(first);
+}
+function setupReplay() {
+  const replay = run.replay;
+  $('flow-inputs').replaceChildren();
+  $('follow').hidden = !replay?.steps.some(step => rounds.has(step.iteration));
+  $('timeline').hidden = true;
+  $('flow-resources').hidden = !replay?.steps.some(step => step.links?.length || (resourceLink && step.resources?.length));
+  timeline = null;
+  // Stepping through a replay changes which rounds the review lists, so with a replay the review sits under the map,
+  // where its height cannot move the map between frames.
+  const layout = document.querySelector('.diagram-layout');
+  layout[replay ? 'after' : 'before']($('round-review'));
+  if (!replay) return;
+  // The replay moves only what the format describes: a count, and what the file says about it.
+  const steps = replay.steps.map(({label, detail, transfers = [], marks = []}) => ({label, detail,
+    transfers: transfers.map(({source, target, count, lane, unit, carries, detail}) => ({source, target, count, lane, unit, carries, detail})),
+    marks: marks.map(({stage, text, lane, highlight, detail}) => ({stage, text, lane, highlight, detail}))}));
+  player = setupFlow(null, diagram.names, $('map'),
+    (from, to) => diagram.places.get(edgeKey(from, to))?.node.querySelector('.wire'),
+    id => diagram.places.get(stageKey(id))?.node, showReplayFrame,
+    {title: 'Replay', description: 'Frames that this run recorded about itself. Each one shows what moved between its stages at that step.'});
+  const colors = teamColors(graph.stages, run.group_colors);
+  $('timeline').hidden = false;
+  timeline = drawTimeline($('timeline-chart'), $('timeline-now'), replay, {stages: graph.stages, names: graph.labels,
+    colorOf: id => colors.get(graph.stages.find(stage => stage.id === id)?.group),
+    onSeek: time => player.seek(frameAt(replay.steps, time))});
+  $('timeline').hidden = !timeline;
+  settling = true;
+  try { player.play({recorded_flow: {steps, notes: replay.notes}}); }
+  finally { settling = false; }
+  seekIteration($('iteration').value);
+}
 function show(data) {
   validate(data);
+  // A replay that is playing stops before its run is replaced.
+  player?.play(null);
+  player = frameOnView = null;
   run = data;
   selected = null;
   unit = batchUnit(run);
@@ -529,7 +608,8 @@ function show(data) {
   rounds = Map.groupBy(run.events, e => e.iteration);
   eventIds = new Map(run.events.map((event, index) => [event, 'stage-event-' + index]));
   graph = stageGraph(run);
-  diagram = drawDiagram($('map'), {stages: graph.stages, edges: graph.edges,
+  // A replay's counts rise above a connection and its marks sit under a stage, so its map leaves room for them.
+  diagram = drawDiagram($('map'), {stages: graph.stages, edges: graph.edges, room: run.replay ? {aboveWires: 36, belowStages: 50} : {},
     colors: teamColors(graph.stages, run.group_colors), onSelect: key => inspectPlace(key, true)});
   for (const place of diagram.places.values()) {
     // Every stage on this map is one the run used, so an optional one is not faded.
@@ -541,6 +621,7 @@ function show(data) {
   for (const iteration of new Set(run.events.map(e => e.iteration))) $('iteration').add(new Option(iteration, iteration));
   const focusStage = selectRequested();
   draw();
+  setupReplay();
   if (focusStage) reveal($('stage'));
 }
 // Applies a stage and iteration from the page's link and reports any this run does not record.
@@ -581,7 +662,7 @@ async function load(read, selection = null, file = null) {
     if (request === loadId) $('error').textContent = 'Could not open run. ' + error.message;
   }
 }
-$('iteration').onchange = () => { selected = null; draw(); };
+$('iteration').onchange = () => { selected = null; draw(); seekIteration($('iteration').value); };
 $('example').onclick = () => load(async () => {
   const response = await fetch('/oversight-example.json');
   if (!response.ok) throw new Error('Example unavailable.');
