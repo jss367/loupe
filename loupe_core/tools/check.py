@@ -9,6 +9,7 @@ import math
 import re
 import unicodedata
 from pathlib import Path
+from typing import TypeGuard
 from urllib.parse import unquote
 
 from loupe_core.formats.data_formats import NonFiniteJSON, parse_json, require_finite
@@ -41,7 +42,7 @@ def _integer(value):
     return _finite(value) and float(value).is_integer()
 
 
-def _safe_integer(value):
+def _safe_integer(value) -> TypeGuard[int | float]:
     return _integer(value) and abs(value) <= 2 ** 53 - 1
 
 
