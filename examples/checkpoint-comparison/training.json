@@ -1,0 +1,15 @@
+[
+  {
+    "id": "distance",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 2 km to meters."
+      },
+      {
+        "role": "assistant",
+        "content": "2000 meters"
+      }
+    ]
+  }
+]

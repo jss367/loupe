@@ -1,0 +1,47 @@
+{
+  "format": "loupe.run.v1",
+  "name": "Document discrepancy scores",
+  "events": [
+    {
+      "iteration": "1",
+      "stage": "Review",
+      "status": "recorded",
+      "summary": "Scored document pairs before and after training."
+    }
+  ],
+  "resources": [
+    {
+      "id": "initial",
+      "label": "Initial evaluations",
+      "kind": "dataset",
+      "file": "initial.jsonl"
+    },
+    {
+      "id": "updated",
+      "label": "Updated evaluations",
+      "kind": "dataset",
+      "file": "updated.jsonl"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "score",
+      "label": "Discrepancy score",
+      "direction": "higher"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "initial",
+      "label": "Initial",
+      "step": 0,
+      "dataset": "initial"
+    },
+    {
+      "id": "updated",
+      "label": "Updated",
+      "step": 1,
+      "dataset": "updated"
+    }
+  ]
+}

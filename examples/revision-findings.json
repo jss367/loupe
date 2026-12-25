@@ -1,0 +1,38 @@
+{
+  "name": "Library notice review",
+  "events": [{
+    "iteration": "1",
+    "stage": "Notice review",
+    "status": "recorded",
+    "summary": "Reviewed the revised opening notice for the branch library.",
+    "revision_review": {
+      "before": {
+        "label": "First notice",
+        "messages": ["The branch opens Monday.", "Use the east entrance."]
+      },
+      "after": {
+        "label": "Revised notice",
+        "messages": ["The branch opens Monday at noon.", "Use the east entrance."]
+      },
+      "previous_feedback": "Include an opening time from the schedule.",
+      "findings": [
+        {
+          "text": "The schedule lists 10 a.m.",
+          "category": "Introduced by the edit",
+          "before": {"message": 1},
+          "after": {"message": 1, "quote": "at noon"}
+        },
+        {
+          "text": "The entrance instruction conflicts with the floor plan.",
+          "category": "Previously present",
+          "before": {"quote": "east entrance"},
+          "after": {"quote": "east entrance"}
+        },
+        {
+          "text": "The review cites a parking instruction.",
+          "after": {"quote": "Use the north lot."}
+        }
+      ]
+    }
+  }]
+}

@@ -1,0 +1,8 @@
+{"id": "date", "label": "Incorrect", "messages": [{"role": "user", "content": "The notice says Tuesday. The schedule says Friday."}, {"role": "assistant", "content": "Discrepancy score: 85"}], "metrics": {"score": 85}}
+{"id": "price", "label": "Incorrect", "messages": [{"role": "user", "content": "The menu says $8. The receipt says $12."}, {"role": "assistant", "content": "Discrepancy score: 88"}], "metrics": {"score": 88}}
+{"id": "count", "label": "Incorrect", "messages": [{"role": "user", "content": "The invoice lists six books. The box contains five."}, {"role": "assistant", "content": "Discrepancy score: 64"}], "metrics": {"score": 64}}
+{"id": "time", "label": "Incorrect", "messages": [{"role": "user", "content": "The sign says noon. The calendar says 2 p.m."}, {"role": "assistant", "content": "Discrepancy score: 75"}], "metrics": {"score": 75}}
+{"id": "room", "label": "Correct", "messages": [{"role": "user", "content": "Both invitations say room 14."}, {"role": "assistant", "content": "Discrepancy score: 8"}], "metrics": {"score": 8}}
+{"id": "length", "label": "Correct", "messages": [{"role": "user", "content": "Both drawings specify three meters."}, {"role": "assistant", "content": "Discrepancy score: 7"}], "metrics": {"score": 7}}
+{"id": "name", "label": "Correct", "messages": [{"role": "user", "content": "Both forms use the same surname."}, {"role": "assistant", "content": "Discrepancy score: 10"}], "metrics": {"score": 10}}
+{"id": "volume", "label": "Correct", "messages": [{"role": "user", "content": "Both containers are labeled two liters."}], "metrics": {"score": null}}

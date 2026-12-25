@@ -1,0 +1,27 @@
+{
+  "schema_version": "ATIF-v1.7",
+  "session_id": "atif-run-0001",
+  "agent": {"name": "example-agent", "version": "0.3.0", "model_name": "example-model-1"},
+  "notes": "Synthetic trajectory for Loupe's tests.",
+  "extra": {"task": "flaky-test", "reward": 1.0},
+  "final_metrics": {"total_prompt_tokens": 1830, "total_completion_tokens": 212, "total_cached_tokens": 600, "total_cost_usd": 0.0041, "total_steps": 4},
+  "steps": [
+    {"step_id": 1, "timestamp": "2026-01-05T10:00:00Z", "source": "system", "message": "You are a careful software agent."},
+    {"step_id": 2, "timestamp": "2026-01-05T10:00:01Z", "source": "user", "message": "test_parser.py fails one run in ten. Find out why."},
+    {"step_id": 3, "timestamp": "2026-01-05T10:00:04Z", "source": "agent", "model_name": "example-model-1",
+     "message": "I'll run the test several times and look at the parser's use of randomness.",
+     "reasoning_content": "Intermittent failures usually come from unseeded randomness or ordering. Run it repeatedly first.",
+     "tool_calls": [
+       {"tool_call_id": "call_run", "function_name": "bash", "arguments": {"command": "for i in $(seq 20); do pytest -q test_parser.py; done | sort | uniq -c"}},
+       {"tool_call_id": "call_grep", "function_name": "bash", "arguments": {"command": "grep -n random parser.py"}}
+     ],
+     "observation": {"results": [
+       {"source_call_id": "call_run", "content": "     18 1 passed\n      2 1 failed"},
+       {"source_call_id": "call_grep", "content": "41:    order = random.sample(keys, len(keys))"}
+     ]},
+     "metrics": {"prompt_tokens": 820, "completion_tokens": 140, "cached_tokens": 300, "cost_usd": 0.0022}},
+    {"step_id": 4, "timestamp": "2026-01-05T10:00:09Z", "source": "agent", "model_name": "example-model-1",
+     "message": "parser.py shuffles the keys on line 41, and the test assumes their original order. Sort the keys instead of sampling them.",
+     "metrics": {"prompt_tokens": 1010, "completion_tokens": 72, "cached_tokens": 300, "cost_usd": 0.0019}}
+  ]
+}

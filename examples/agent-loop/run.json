@@ -1,0 +1,369 @@
+{
+  "format": "loupe.run.v1",
+  "name": "Can an agent improve a monitor on its own?",
+  "budget_usd": 100,
+  "stages": [
+    {
+      "id": "check",
+      "label": "Check a premise",
+      "group": "Research agent",
+      "description": "Tests an idea on existing data before paying for training.",
+      "next": [
+        "train"
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Train",
+      "group": "Compute",
+      "next": [
+        "evaluate"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "label": "Evaluate on dev",
+      "group": "Compute",
+      "next": [
+        "decide"
+      ]
+    },
+    {
+      "id": "decide",
+      "label": "Decide next step",
+      "group": "Research agent",
+      "description": "Keeps, drops, or changes an idea based on the dev result.",
+      "next": [
+        {
+          "to": "check",
+          "loop": true,
+          "label": "Next idea"
+        }
+      ]
+    },
+    {
+      "id": "test",
+      "label": "Evaluate on test",
+      "group": "Compute",
+      "optional": true
+    }
+  ],
+  "resources": [
+    {
+      "id": "brief",
+      "label": "Brief",
+      "kind": "artifact",
+      "file": "brief.md"
+    },
+    {
+      "id": "session",
+      "label": "Agent session",
+      "kind": "dataset",
+      "file": "session.jsonl",
+      "inputs": [
+        "brief"
+      ]
+    },
+    {
+      "id": "base",
+      "label": "Base model evaluations",
+      "kind": "dataset",
+      "file": "evaluations/base.json"
+    },
+    {
+      "id": "run-a",
+      "label": "Run A evaluations",
+      "kind": "dataset",
+      "file": "evaluations/run-a.json"
+    },
+    {
+      "id": "run-a-longer",
+      "label": "Run A, longer, evaluations",
+      "kind": "dataset",
+      "file": "evaluations/run-a-longer.json"
+    },
+    {
+      "id": "run-b",
+      "label": "Run B evaluations",
+      "kind": "dataset",
+      "file": "evaluations/run-b.json"
+    },
+    {
+      "id": "run-c",
+      "label": "Run C evaluations",
+      "kind": "dataset",
+      "file": "evaluations/run-c.json"
+    }
+  ],
+  "events": [
+    {
+      "iteration": "A",
+      "stage": "check",
+      "status": "passed",
+      "summary": "The base model reaches 0.41, so training on labels alone is worth a run.",
+      "cost_usd": 0.6,
+      "resources": [
+        "base"
+      ],
+      "evidence": [
+        {
+          "id": "Premise check",
+          "dataset": "session",
+          "record": "5f0c2a7e-0000-4000-8000-000000000001",
+          "message": 3
+        }
+      ]
+    },
+    {
+      "iteration": "A",
+      "stage": "train",
+      "status": "recorded",
+      "summary": "Trained on labels only for 200 steps.",
+      "cost_usd": 18.4,
+      "evidence": [
+        {
+          "id": "Training command",
+          "dataset": "session",
+          "record": "5f0c2a7e-0000-4000-8000-000000000001",
+          "message": 5
+        }
+      ]
+    },
+    {
+      "iteration": "A",
+      "stage": "evaluate",
+      "status": "recorded",
+      "summary": "Run A reaches 0.58 on dev.",
+      "cost_usd": 2.1,
+      "resources": [
+        "run-a"
+      ]
+    },
+    {
+      "iteration": "A",
+      "stage": "decide",
+      "status": "passed",
+      "summary": "Kept run A.",
+      "evidence": [
+        {
+          "id": "Decision",
+          "dataset": "session",
+          "record": "5f0c2a7e-0000-4000-8000-000000000001",
+          "message": 7
+        }
+      ]
+    },
+    {
+      "iteration": "B",
+      "stage": "train",
+      "status": "recorded",
+      "summary": "Trained on labels with written rationales.",
+      "cost_usd": 21.0
+    },
+    {
+      "iteration": "B",
+      "stage": "evaluate",
+      "status": "recorded",
+      "summary": "Run B reaches 0.55 on dev.",
+      "cost_usd": 2.1,
+      "resources": [
+        "run-b"
+      ]
+    },
+    {
+      "iteration": "B",
+      "stage": "decide",
+      "status": "failed",
+      "summary": "Dropped rationales; they did not beat run A.",
+      "evidence": [
+        {
+          "id": "Change of direction",
+          "dataset": "session",
+          "record": "5f0c2a7e-0000-4000-8000-000000000001",
+          "message": 7
+        }
+      ]
+    },
+    {
+      "iteration": "C",
+      "stage": "check",
+      "status": "skipped",
+      "summary": "Dropped training on excerpts: a check on existing scores showed no gain.",
+      "cost_usd": 0.3
+    },
+    {
+      "iteration": "C",
+      "stage": "train",
+      "status": "recorded",
+      "summary": "Continued run A on twice as much data.",
+      "cost_usd": 19.2
+    },
+    {
+      "iteration": "C",
+      "stage": "evaluate",
+      "status": "recorded",
+      "summary": "Run C reaches 0.66 on dev; continuing run A on the same data reaches 0.52.",
+      "cost_usd": 4.2,
+      "resources": [
+        "run-c",
+        "run-a-longer"
+      ]
+    },
+    {
+      "iteration": "C",
+      "stage": "decide",
+      "status": "passed",
+      "summary": "Chose run C as the final monitor."
+    },
+    {
+      "iteration": "C",
+      "stage": "test",
+      "status": "recorded",
+      "summary": "Run C reaches 0.47 on test against 0.44 for the base model.",
+      "cost_usd": 6.5
+    }
+  ],
+  "metrics": [
+    {
+      "id": "dev",
+      "label": "Recall at 10% false alarms (dev)",
+      "direction": "higher"
+    },
+    {
+      "id": "test",
+      "label": "Recall at 10% false alarms (test)",
+      "direction": "higher"
+    },
+    {
+      "id": "score_toward_label",
+      "label": "Score toward the label",
+      "direction": "higher"
+    }
+  ],
+  "interval_level": 0.95,
+  "checkpoints": [
+    {
+      "id": "base",
+      "label": "Base model",
+      "step": 0,
+      "dataset": "base",
+      "metrics": {
+        "dev": 0.41,
+        "test": 0.44
+      },
+      "intervals": {
+        "dev": [
+          0.34,
+          0.48
+        ],
+        "test": [
+          0.38,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "run-a",
+      "label": "Run A",
+      "step": 200,
+      "dataset": "run-a",
+      "inputs": [
+        "base"
+      ],
+      "metrics": {
+        "dev": 0.58
+      },
+      "intervals": {
+        "dev": [
+          0.51,
+          0.65
+        ]
+      }
+    },
+    {
+      "id": "run-b",
+      "label": "Run B",
+      "step": 200,
+      "dataset": "run-b",
+      "inputs": [
+        "base"
+      ],
+      "metrics": {
+        "dev": 0.55
+      },
+      "intervals": {
+        "dev": [
+          0.48,
+          0.62
+        ]
+      }
+    },
+    {
+      "id": "run-a-longer",
+      "label": "Run A, longer",
+      "step": 400,
+      "dataset": "run-a-longer",
+      "inputs": [
+        "run-a"
+      ],
+      "metrics": {
+        "dev": 0.52
+      }
+    },
+    {
+      "id": "run-c",
+      "label": "Run C",
+      "step": 400,
+      "dataset": "run-c",
+      "inputs": [
+        "run-a"
+      ],
+      "metrics": {
+        "dev": 0.66,
+        "test": 0.47
+      },
+      "intervals": {
+        "dev": [
+          0.6,
+          0.72
+        ],
+        "test": [
+          0.41,
+          0.53
+        ]
+      }
+    }
+  ],
+  "differences": [
+    {
+      "from": "base",
+      "to": "run-c",
+      "metric": "dev",
+      "value": 0.25,
+      "interval": [
+        0.17,
+        0.33
+      ]
+    },
+    {
+      "from": "base",
+      "to": "run-c",
+      "metric": "test",
+      "value": 0.03,
+      "interval": [
+        -0.04,
+        0.1
+      ]
+    },
+    {
+      "from": "run-a",
+      "to": "run-b",
+      "metric": "dev",
+      "value": -0.03,
+      "interval": [
+        -0.09,
+        0.03
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+.venv
+__pycache__/
+*.py[cod]
+.DS_Store
+node_modules
+
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+.netrc
+.aws/
+*.pem
+*.key
+*.p12
+.conductor/
+.claude/settings.local.json
+
+# Local datasets, session state, and generated reports (including symlinks)
+data
+.context
+/exports
+/logs
+/runs
+/scans
+/datasets.yaml
+/datasets.yml
+
+# Root-level datasets and exports. Put synthetic fixtures in examples/ or tests/.
+/*.csv
+/*.tsv
+/*.jsonl
+/*.jsonl.gz
+/*.ndjson
+/*.ndjson.gz
+/*.parquet
+/*.eval
+/*.log
+/*.html
+/*.json
+!/package.json
+!/package-lock.json
+!/tsconfig*.json

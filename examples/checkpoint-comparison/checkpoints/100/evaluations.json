@@ -1,0 +1,36 @@
+[
+  {
+    "id": "time",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 2 minutes to seconds."
+      },
+      {
+        "role": "assistant",
+        "content": "120"
+      }
+    ],
+    "metrics": {
+      "loss": 0.9,
+      "accuracy": 0
+    }
+  },
+  {
+    "id": "length",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 3 m to cm."
+      },
+      {
+        "role": "assistant",
+        "content": "300 cm"
+      }
+    ],
+    "metrics": {
+      "loss": 0.3,
+      "accuracy": 1
+    }
+  }
+]

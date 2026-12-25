@@ -1,0 +1,141 @@
+{
+  "format": "loupe.run.v1",
+  "name": "Does training on explicit units improve answers?",
+  "stages": [
+    {
+      "id": "optimize",
+      "label": "Optimize prompt",
+      "next": [
+        "generate"
+      ]
+    },
+    {
+      "id": "generate",
+      "label": "Generate training examples",
+      "next": [
+        "train"
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Fine-tune and evaluate"
+    }
+  ],
+  "resources": [
+    {
+      "id": "prompt",
+      "label": "Generation prompt",
+      "kind": "gepa",
+      "file": "prompts.json",
+      "candidate": 1
+    },
+    {
+      "id": "training",
+      "label": "Training examples",
+      "kind": "dataset",
+      "file": "training.json",
+      "inputs": [
+        "prompt"
+      ]
+    },
+    {
+      "id": "early",
+      "label": "Step 100 evaluations",
+      "kind": "dataset",
+      "file": "checkpoints/100/evaluations.json",
+      "inputs": [
+        "training",
+        "settings"
+      ]
+    },
+    {
+      "id": "late",
+      "label": "Step 200 evaluations",
+      "kind": "dataset",
+      "file": "checkpoints/200/evaluations.json",
+      "inputs": [
+        "training",
+        "settings"
+      ]
+    },
+    {
+      "id": "settings",
+      "label": "Training settings",
+      "kind": "artifact",
+      "file": "settings.json"
+    }
+  ],
+  "events": [
+    {
+      "stage": "optimize",
+      "iteration": "1",
+      "status": "recorded",
+      "summary": "Selected candidate 1 for data generation.",
+      "resources": [
+        "prompt"
+      ]
+    },
+    {
+      "stage": "generate",
+      "iteration": "1",
+      "status": "recorded",
+      "summary": "Generated unit conversion examples.",
+      "resources": [
+        "training"
+      ]
+    },
+    {
+      "stage": "train",
+      "iteration": "1",
+      "status": "recorded",
+      "summary": "Evaluated two checkpoints on partially overlapping cases.",
+      "resources": [
+        "early",
+        "late",
+        "settings"
+      ],
+      "evidence": [
+        {
+          "id": "Answer with units",
+          "dataset": "late",
+          "record": "time",
+          "message": 2
+        }
+      ]
+    }
+  ],
+  "metrics": [
+    {
+      "id": "loss",
+      "label": "Validation loss",
+      "direction": "lower"
+    },
+    {
+      "id": "accuracy",
+      "label": "Accuracy",
+      "direction": "higher"
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": "100",
+      "label": "Early",
+      "step": 100,
+      "dataset": "early",
+      "metrics": {
+        "loss": 0.6,
+        "accuracy": 0.5
+      }
+    },
+    {
+      "id": "200",
+      "label": "Late",
+      "step": 200,
+      "dataset": "late",
+      "metrics": {
+        "loss": 0.2,
+        "accuracy": 1
+      }
+    }
+  ]
+}

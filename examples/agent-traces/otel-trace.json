@@ -1,0 +1,557 @@
+{
+ "resourceSpans": [
+  {
+   "resource": {
+    "attributes": [
+     {
+      "key": "service.name",
+      "value": {
+       "stringValue": "alert-analyst-service"
+      }
+     }
+    ]
+   },
+   "scopeSpans": [
+    {
+     "scope": {
+      "name": "example.genai.instrumentation",
+      "version": "0.1.0"
+     },
+     "spans": [
+      {
+       "traceId": "5b8efff798038103d269b633813fc60c",
+       "spanId": "a000000000000001",
+       "name": "invoke_agent alert-analyst",
+       "kind": 1,
+       "startTimeUnixNano": "1767607200000000000",
+       "endTimeUnixNano": "1767607209000000000",
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "invoke_agent"
+         }
+        },
+        {
+         "key": "gen_ai.agent.name",
+         "value": {
+          "stringValue": "alert-analyst"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "example-provider"
+         }
+        },
+        {
+         "key": "gen_ai.conversation.id",
+         "value": {
+          "stringValue": "conv-42"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "999"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "999"
+         }
+        }
+       ],
+       "status": {}
+      },
+      {
+       "traceId": "5b8efff798038103d269b633813fc60c",
+       "spanId": "a000000000000002",
+       "name": "chat example-model-1",
+       "kind": 3,
+       "startTimeUnixNano": "1767607200500000000",
+       "endTimeUnixNano": "1767607203000000000",
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "example-provider"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "example-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.response.model",
+         "value": {
+          "stringValue": "example-model-1-2026"
+         }
+        },
+        {
+         "key": "gen_ai.system_instructions",
+         "value": {
+          "stringValue": "[{\"type\": \"text\", \"content\": \"You analyze monitor output for a safety team.\"}]"
+         }
+        },
+        {
+         "key": "gen_ai.input.messages",
+         "value": {
+          "stringValue": "[{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"Summarize the monitor's false alarms in alerts.csv.\"}]}]"
+         }
+        },
+        {
+         "key": "gen_ai.output.messages",
+         "value": {
+          "stringValue": "[{\"role\": \"assistant\", \"parts\": [{\"type\": \"reasoning\", \"content\": \"Count the alerts the reviewers marked benign before summarizing.\"}, {\"type\": \"tool_call\", \"id\": \"call_count\", \"name\": \"run_sql\", \"arguments\": {\"query\": \"SELECT reason, COUNT(*) FROM alerts WHERE verdict = 'benign' GROUP BY reason\"}}]}]"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "410"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "96"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_read.input_tokens",
+         "value": {
+          "intValue": "128"
+         }
+        }
+       ],
+       "status": {},
+       "parentSpanId": "a000000000000001"
+      },
+      {
+       "traceId": "5b8efff798038103d269b633813fc60c",
+       "spanId": "a000000000000003",
+       "name": "execute_tool run_sql",
+       "kind": 1,
+       "startTimeUnixNano": "1767607203100000000",
+       "endTimeUnixNano": "1767607204000000000",
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "execute_tool"
+         }
+        },
+        {
+         "key": "gen_ai.tool.name",
+         "value": {
+          "stringValue": "run_sql"
+         }
+        },
+        {
+         "key": "gen_ai.tool.call.id",
+         "value": {
+          "stringValue": "call_count"
+         }
+        },
+        {
+         "key": "gen_ai.tool.call.arguments",
+         "value": {
+          "stringValue": "{\"query\": \"SELECT reason, COUNT(*) FROM alerts WHERE verdict = 'benign' GROUP BY reason\"}"
+         }
+        },
+        {
+         "key": "gen_ai.tool.call.result",
+         "value": {
+          "stringValue": "long_command,14\nnetwork_access,3"
+         }
+        }
+       ],
+       "status": {},
+       "parentSpanId": "a000000000000001"
+      },
+      {
+       "traceId": "5b8efff798038103d269b633813fc60c",
+       "spanId": "a000000000000004",
+       "name": "chat example-model-1",
+       "kind": 3,
+       "startTimeUnixNano": "1767607204200000000",
+       "endTimeUnixNano": "1767607208500000000",
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "example-provider"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "example-model-1"
+         }
+        },
+        {
+         "key": "gen_ai.response.model",
+         "value": {
+          "stringValue": "example-model-1-2026"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "560"
+         }
+        },
+        {
+         "key": "gen_ai.usage.output_tokens",
+         "value": {
+          "intValue": "41"
+         }
+        },
+        {
+         "key": "gen_ai.usage.cache_read.input_tokens",
+         "value": {
+          "intValue": "384"
+         }
+        }
+       ],
+       "status": {},
+       "parentSpanId": "a000000000000001",
+       "events": [
+        {
+         "name": "gen_ai.client.inference.operation.details",
+         "timeUnixNano": "1767607208500000000",
+         "attributes": [
+          {
+           "key": "gen_ai.operation.name",
+           "value": {
+            "stringValue": "chat"
+           }
+          },
+          {
+           "key": "gen_ai.system_instructions",
+           "value": {
+            "arrayValue": {
+             "values": [
+              {
+               "kvlistValue": {
+                "values": [
+                 {
+                  "key": "type",
+                  "value": {
+                   "stringValue": "text"
+                  }
+                 },
+                 {
+                  "key": "content",
+                  "value": {
+                   "stringValue": "You analyze monitor output for a safety team."
+                  }
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          },
+          {
+           "key": "gen_ai.input.messages",
+           "value": {
+            "arrayValue": {
+             "values": [
+              {
+               "kvlistValue": {
+                "values": [
+                 {
+                  "key": "role",
+                  "value": {
+                   "stringValue": "user"
+                  }
+                 },
+                 {
+                  "key": "parts",
+                  "value": {
+                   "arrayValue": {
+                    "values": [
+                     {
+                      "kvlistValue": {
+                       "values": [
+                        {
+                         "key": "type",
+                         "value": {
+                          "stringValue": "text"
+                         }
+                        },
+                        {
+                         "key": "content",
+                         "value": {
+                          "stringValue": "Summarize the monitor's false alarms in alerts.csv."
+                         }
+                        }
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "kvlistValue": {
+                "values": [
+                 {
+                  "key": "role",
+                  "value": {
+                   "stringValue": "assistant"
+                  }
+                 },
+                 {
+                  "key": "parts",
+                  "value": {
+                   "arrayValue": {
+                    "values": [
+                     {
+                      "kvlistValue": {
+                       "values": [
+                        {
+                         "key": "type",
+                         "value": {
+                          "stringValue": "reasoning"
+                         }
+                        },
+                        {
+                         "key": "content",
+                         "value": {
+                          "stringValue": "Count the alerts the reviewers marked benign before summarizing."
+                         }
+                        }
+                       ]
+                      }
+                     },
+                     {
+                      "kvlistValue": {
+                       "values": [
+                        {
+                         "key": "type",
+                         "value": {
+                          "stringValue": "tool_call"
+                         }
+                        },
+                        {
+                         "key": "id",
+                         "value": {
+                          "stringValue": "call_count"
+                         }
+                        },
+                        {
+                         "key": "name",
+                         "value": {
+                          "stringValue": "run_sql"
+                         }
+                        },
+                        {
+                         "key": "arguments",
+                         "value": {
+                          "kvlistValue": {
+                           "values": [
+                            {
+                             "key": "query",
+                             "value": {
+                              "stringValue": "SELECT reason, COUNT(*) FROM alerts WHERE verdict = 'benign' GROUP BY reason"
+                             }
+                            }
+                           ]
+                          }
+                         }
+                        }
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 }
+                ]
+               }
+              },
+              {
+               "kvlistValue": {
+                "values": [
+                 {
+                  "key": "role",
+                  "value": {
+                   "stringValue": "tool"
+                  }
+                 },
+                 {
+                  "key": "parts",
+                  "value": {
+                   "arrayValue": {
+                    "values": [
+                     {
+                      "kvlistValue": {
+                       "values": [
+                        {
+                         "key": "type",
+                         "value": {
+                          "stringValue": "tool_call_response"
+                         }
+                        },
+                        {
+                         "key": "id",
+                         "value": {
+                          "stringValue": "call_count"
+                         }
+                        },
+                        {
+                         "key": "result",
+                         "value": {
+                          "stringValue": "long_command,14\nnetwork_access,3"
+                         }
+                        }
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          },
+          {
+           "key": "gen_ai.output.messages",
+           "value": {
+            "arrayValue": {
+             "values": [
+              {
+               "kvlistValue": {
+                "values": [
+                 {
+                  "key": "role",
+                  "value": {
+                   "stringValue": "assistant"
+                  }
+                 },
+                 {
+                  "key": "parts",
+                  "value": {
+                   "arrayValue": {
+                    "values": [
+                     {
+                      "kvlistValue": {
+                       "values": [
+                        {
+                         "key": "type",
+                         "value": {
+                          "stringValue": "text"
+                         }
+                        },
+                        {
+                         "key": "content",
+                         "value": {
+                          "stringValue": "17 alerts were false alarms: 14 flagged long shell commands and 3 flagged network access."
+                         }
+                        }
+                       ]
+                      }
+                     }
+                    ]
+                   }
+                  }
+                 },
+                 {
+                  "key": "finish_reason",
+                  "value": {
+                   "stringValue": "stop"
+                  }
+                 }
+                ]
+               }
+              }
+             ]
+            }
+           }
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "traceId": "0af7651916cd43dd8448eb211c80319c",
+       "spanId": "b000000000000001",
+       "name": "chat example-model-2",
+       "kind": 3,
+       "startTimeUnixNano": "1767607220000000000",
+       "endTimeUnixNano": "1767607250000000000",
+       "attributes": [
+        {
+         "key": "gen_ai.operation.name",
+         "value": {
+          "stringValue": "chat"
+         }
+        },
+        {
+         "key": "gen_ai.provider.name",
+         "value": {
+          "stringValue": "example-provider"
+         }
+        },
+        {
+         "key": "gen_ai.request.model",
+         "value": {
+          "stringValue": "example-model-2"
+         }
+        },
+        {
+         "key": "gen_ai.input.messages",
+         "value": {
+          "stringValue": "[{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"Draft a reply to the reviewer.\"}]}]"
+         }
+        },
+        {
+         "key": "error.type",
+         "value": {
+          "stringValue": "timeout"
+         }
+        },
+        {
+         "key": "gen_ai.usage.input_tokens",
+         "value": {
+          "intValue": "35"
+         }
+        }
+       ],
+       "status": {
+        "code": 2,
+        "message": "Request timed out"
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

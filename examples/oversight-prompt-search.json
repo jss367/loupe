@@ -1,0 +1,144 @@
+{
+  "search": [
+    {
+      "label": "Score the seed prompt",
+      "detail": "The seed prompt reads all 40 labeled transcripts. Twelve of them are positive.",
+      "transfers": [
+        {
+          "source": "existing_transcripts",
+          "target": "monitor_model",
+          "count": 40
+        },
+        {
+          "source": "monitor_prompt",
+          "target": "monitor_model",
+          "count": 1
+        }
+      ],
+      "marks": [
+        {
+          "stage": "monitor_prompt",
+          "text": "seed",
+          "detail": "The starting prompt.",
+          "links": [
+            {
+              "label": "Open the seed prompt",
+              "url": "/oversight/prompts?work=monitor-search&annotation=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Report and score the seed",
+      "detail": "The monitor reports on each transcript, and the scorer compares its flags with the labels.",
+      "links": [
+        {
+          "label": "Inspect the example run",
+          "url": "/oversight"
+        }
+      ],
+      "transfers": [
+        {
+          "source": "monitor_model",
+          "target": "monitor_report",
+          "count": 40
+        },
+        {
+          "source": "monitor_report",
+          "target": "scorer",
+          "count": 40
+        }
+      ],
+      "marks": [
+        {
+          "stage": "scorer",
+          "text": "recall 0.58",
+          "detail": "Caught 7 of 12 positives within the 5% false-alarm budget."
+        }
+      ]
+    },
+    {
+      "label": "Rewrite from the misses",
+      "detail": "The five missed positives go to the rewriter, which proposes one candidate prompt.",
+      "transfers": [
+        {
+          "source": "scorer",
+          "target": "orchestrator",
+          "count": 5
+        },
+        {
+          "source": "orchestrator",
+          "target": "monitor_rewrite",
+          "count": 5
+        },
+        {
+          "source": "monitor_rewrite",
+          "target": "monitor_prompt",
+          "count": 1
+        }
+      ],
+      "marks": [
+        {
+          "stage": "monitor_prompt",
+          "text": "candidate r1",
+          "detail": "Adds added-text cases and asks for a cited step.",
+          "links": [
+            {
+              "label": "Compare r1 with the seed",
+              "url": "/oversight/prompts?work=monitor-search&annotation=0"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Score candidate r1",
+      "transfers": [
+        {
+          "source": "existing_transcripts",
+          "target": "monitor_model",
+          "count": 40
+        },
+        {
+          "source": "monitor_prompt",
+          "target": "monitor_model",
+          "count": 1
+        },
+        {
+          "source": "monitor_model",
+          "target": "monitor_report",
+          "count": 40
+        },
+        {
+          "source": "monitor_report",
+          "target": "scorer",
+          "count": 40
+        }
+      ],
+      "marks": [
+        {
+          "stage": "scorer",
+          "text": "recall 0.75",
+          "detail": "Caught 9 of 12 positives within the same budget."
+        }
+      ]
+    },
+    {
+      "label": "Keep the better prompt",
+      "detail": "Candidate r1 has higher recall at the same budget, so it replaces the seed.",
+      "marks": [
+        {
+          "stage": "monitor_prompt",
+          "text": "kept r1",
+          "links": [
+            {
+              "label": "Open the kept prompt",
+              "url": "/oversight/prompts?work=monitor-search&annotation=0"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

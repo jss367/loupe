@@ -1,0 +1,860 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GEPA runs</title>
+<style>
+[hidden] { display: none !important; }
+.grid2:has(#score-card[hidden]), .grid2:has(#scatter-card[hidden]) { grid-template-columns: 1fr; }
+:root {
+  color-scheme: light;
+  --bg: #f6f7fc;
+  --surface-1: #ffffff;
+  --surface-2: #eaeef8;
+  --line: #d9dfec;
+  --grid: #e8ebf4;
+  --text-primary: #182039;
+  --text-secondary: #4c5872;
+  --text-muted: #606e86;
+  --series-1: #5943cb;
+  --edge: #b9b7b0;
+  --ins-bg: #d9efe2;
+  --ins-line: #1b7a4f;
+  --del-bg: #f8dcda;
+  --del-line: #b3302f;
+  --seq-0: #eaeef8;
+  --seq-1: #cde2fb; --seq-2: #9ec5f4; --seq-3: #6da7ec; --seq-4: #3987e5; --seq-5: #256abf; --seq-6: #184f95; --seq-7: #0d366b;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #101526; --surface-1: #1a2136; --surface-2: #242e47; --line: #35415c; --grid: #29344a;
+    --text-primary: #f2f4ff; --text-secondary: #c4cce0; --text-muted: #a5b0ca;
+    --series-1: #ac9cff; --edge: #5a5954;
+    --ins-bg: #173a29; --ins-line: #5cc895; --del-bg: #4a1f1e; --del-line: #f08a88;
+    --seq-0: #242e47;
+    --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #101526; --surface-1: #1a2136; --surface-2: #242e47; --line: #35415c; --grid: #29344a;
+  --text-primary: #f2f4ff; --text-secondary: #c4cce0; --text-muted: #a5b0ca;
+  --series-1: #ac9cff; --edge: #5a5954;
+  --ins-bg: #173a29; --ins-line: #5cc895; --del-bg: #4a1f1e; --del-line: #f08a88;
+  --seq-0: #242e47;
+  --seq-1: #104281; --seq-2: #184f95; --seq-3: #1c5cab; --seq-4: #256abf; --seq-5: #3987e5; --seq-6: #6da7ec; --seq-7: #b7d3f6;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  border-top: 4px solid var(--series-1);
+  background: var(--bg);
+  color: var(--text-primary);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1 { text-wrap: balance; font-size: clamp(24px, 4vw, 36px); line-height: 1.15; margin: 0 0 6px; letter-spacing: -0.01em; }
+h2 { font-size: 15px; margin: 0 0 2px; }
+.lede { color: var(--text-secondary); margin: 0 0 20px; max-width: 760px; }
+.muted { color: var(--text-muted); }
+.small { font-size: 12px; }
+.card { background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.stack > * + * { margin-top: 16px; }
+.stack > *, .grid2 > *, .viewer > *, .card { min-width: 0; }
+
+.chain { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin-bottom: 20px; }
+.chain .node { flex: 1 1 160px; min-width: 0; background: var(--surface-1); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; text-align: left; color: inherit; font: inherit; }
+.chain .node:hover { border-color: var(--series-1); }
+.chain .node b { display: block; font-size: 13px; }
+.chain .node .v { font-variant-numeric: tabular-nums; font-size: 20px; font-weight: 600; }
+.chain .arrow { align-self: center; color: var(--text-muted); font-size: 18px; }
+@media (max-width: 720px) { .chain .arrow { display: none; } }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.tabs button { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-secondary); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+.tabs button .grp { color: var(--text-muted); margin-right: 4px; }
+.tabs button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.tabs button[aria-pressed="true"] .grp { color: inherit; opacity: .7; }
+
+.grid2 { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+.grid2.even { grid-template-columns: 1fr 1fr; }
+@media (max-width: 860px) { .grid2, .grid2.even { grid-template-columns: 1fr; } }
+.card-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; justify-content: space-between; }
+.chart { width: 100%; display: block; overflow: visible; }
+.chart text { fill: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+.chart .axis-title { fill: var(--text-secondary); font-size: 11px; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .edge { stroke: var(--edge); stroke-width: 1.5; fill: none; }
+.chart .edge.path { stroke: var(--series-1); stroke-width: 2; }
+.chart .dot { fill: var(--surface-1); stroke: var(--edge); stroke-width: 2; cursor: pointer; }
+.chart .dot.path { fill: var(--series-1); stroke: var(--surface-1); }
+.chart .ring { fill: none; stroke: var(--text-primary); stroke-width: 1.5; }
+.chart .sel { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-dasharray: 3 2; }
+.chart .lbl { fill: var(--text-secondary); font-size: 11px; }
+.chart .rej { stroke: var(--text-muted); stroke-width: 1.5; }
+.chart .base { stroke: var(--text-secondary); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.chart .base-lbl { fill: var(--text-secondary); font-size: 11px; }
+.chart .iv { stroke: var(--edge); stroke-width: 1.5; }
+.chart .iv.path { stroke: var(--series-1); }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--text-secondary); margin-top: 6px; }
+.legend i { display: inline-block; vertical-align: middle; margin-right: 6px; }
+.legend .ln { width: 18px; height: 0; border-top: 2px solid var(--series-1); }
+.legend .ln.o { border-top: 1.5px solid var(--edge); }
+.legend .ln.b { border-top: 1.5px dashed var(--text-secondary); }
+.chart-summary { margin-top: 6px; }
+.legend .rg { width: 12px; height: 12px; border-radius: 50%; border: 1.5px solid var(--text-primary); }
+.legend .x { width: 10px; height: 10px; position: relative; }
+.legend .x::before, .legend .x::after { content: ""; position: absolute; left: 4px; top: -1px; width: 1.5px; height: 12px; background: var(--text-muted); transform: rotate(45deg); }
+.legend .x::after { transform: rotate(-45deg); }
+
+.heat-wrap { overflow-x: auto; }
+table.heat { border-collapse: separate; border-spacing: 2px; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.heat th { font-weight: 500; color: var(--text-secondary); white-space: nowrap; }
+table.heat thead th { padding: 2px 0 4px; min-width: 34px; cursor: pointer; }
+table.heat thead th.on { color: var(--series-1); }
+table.heat tbody th { text-align: left; padding-right: 10px; }
+table.heat td { width: 34px; height: 24px; text-align: center; border-radius: 4px; cursor: pointer; color: var(--text-primary); }
+table.heat td.dark { color: #fff; }
+table.heat td.ink { color: #182039; }
+table.heat td.col-on { outline: 2px solid var(--series-1); outline-offset: -1px; }
+.ramp { display: inline-flex; gap: 2px; vertical-align: middle; margin: 0 6px; }
+.ramp span { width: 14px; height: 10px; border-radius: 2px; }
+
+.viewer-head { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; justify-content: space-between; }
+.facts { display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--text-secondary); font-size: 13px; font-variant-numeric: tabular-nums; }
+.facts b { color: var(--text-primary); font-weight: 600; }
+.facts .iv-text { color: var(--text-secondary); font-weight: 400; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; }
+.controls select, .controls button { font: inherit; font-size: 13px; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+.controls button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.viewer { display: grid; grid-template-columns: 240px 1fr; gap: 16px; margin-top: 12px; }
+@media (max-width: 860px) { .viewer { grid-template-columns: 1fr; } }
+.outline { font-size: 12px; color: var(--text-secondary); border-right: 1px solid var(--line); padding-right: 12px; }
+@media (max-width: 860px) { .outline { border-right: 0; padding-right: 0; border-bottom: 1px solid var(--line); padding-bottom: 8px; } }
+.outline ol { margin: 6px 0 0; padding-left: 18px; }
+.outline li { margin: 2px 0; }
+.prompt { white-space: pre-wrap; word-wrap: break-word; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; max-height: 640px; overflow: auto; background: var(--surface-2); border-radius: 8px; padding: 14px; margin: 0; }
+.prompt ins { background: var(--ins-bg); text-decoration: underline; text-decoration-color: var(--ins-line); text-underline-offset: 3px; }
+.prompt del { background: var(--del-bg); text-decoration: line-through; text-decoration-color: var(--del-line); color: var(--text-secondary); }
+.diffstat { font-size: 12px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.diffstat .a, .up { color: var(--ins-line); }
+.diffstat .d, .down { color: var(--del-line); }
+
+.examples-wrap { max-height: 320px; overflow: auto; margin-top: 8px; }
+table.examples { border-collapse: collapse; width: 100%; font-size: 12px; font-variant-numeric: tabular-nums; }
+table.examples th, table.examples td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+table.examples th:first-child, table.examples td:first-child { text-align: left; overflow-wrap: anywhere; }
+table.examples thead th { position: sticky; top: 0; background: var(--surface-1); color: var(--text-secondary); font-weight: 500; }
+
+.reflections { margin-top: 10px; }
+.reflections details + details { margin-top: 6px; }
+.reflections summary, .steps summary { cursor: pointer; font-size: 13px; color: var(--text-secondary); }
+.reflection { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.55; margin: 6px 0 0; max-height: 240px; overflow: auto; background: var(--surface-2); border-radius: 8px; padding: 10px 12px; }
+.steps { max-height: 480px; overflow: auto; margin-top: 8px; }
+.steps details { border-top: 1px solid var(--line); padding: 6px 0; }
+.steps details.on summary { color: var(--series-1); }
+.steps button { font: inherit; font-size: 12px; margin-top: 6px; color: var(--text-primary); background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; cursor: pointer; }
+
+#tip { position: fixed; pointer-events: none; z-index: 10; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; line-height: 1.45; box-shadow: 0 4px 16px rgba(0,0,0,.12); max-width: 260px; opacity: 0; transition: opacity .08s; font-variant-numeric: tabular-nums; }
+#tip b { font-weight: 600; }
+
+#evidence { overflow-wrap:anywhere }
+#evidence pre { white-space:pre-wrap; overflow-wrap:anywhere }
+#evidence select { max-width:100% }
+.answers { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr)); gap:16px }
+.answers section, .turn { border-top:1px solid var(--line); padding-block:8px; min-width:0 }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="page-title"></h1>
+  <p class="lede" id="lede"></p>
+
+  <div class="chain" id="chain" hidden></div>
+  <div class="tabs" id="tabs" role="group" aria-label="GEPA run"></div>
+
+  <div class="stack">
+    <div class="card">
+      <h2 id="run-title"></h2>
+      <div class="muted small" id="run-desc"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card" id="score-card">
+        <h2 id="score-title"></h2>
+        <div class="muted small" id="score-note"></div>
+        <svg class="chart" id="score-chart" role="img" aria-label="Score of each prompt by step"></svg>
+        <div class="legend" id="score-legend"></div>
+        <div class="muted small chart-summary" id="score-summary"></div>
+      </div>
+      <div class="card">
+        <h2 id="len-title">Prompt length</h2>
+        <div class="muted small">Words in each prompt, by the step that wrote it.</div>
+        <svg class="chart" id="len-chart" role="img" aria-label="Words in each prompt by step"></svg>
+      </div>
+    </div>
+
+    <div class="grid2 even" id="metric-row" hidden>
+      <div class="card" id="metric-card">
+        <div class="card-head">
+          <h2 id="metric-title"></h2>
+          <label class="controls">Metric <select id="metric-pick"></select></label>
+        </div>
+        <div class="muted small" id="metric-note"></div>
+        <svg class="chart" id="metric-chart" role="img"></svg>
+        <div class="muted small chart-summary" id="metric-summary"></div>
+      </div>
+      <div class="card" id="scatter-card">
+        <h2 id="scatter-title"></h2>
+        <div class="muted small" id="scatter-note"></div>
+        <svg class="chart" id="scatter-chart" role="img"></svg>
+      </div>
+    </div>
+
+    <div class="card" id="steps-card" hidden>
+      <h2>Steps</h2>
+      <div class="muted small">What the optimizer reasoned at each step, and what became of the rewrite. Click a step's mark on the charts to open it here.</div>
+      <div class="steps" id="steps-list"></div>
+    </div>
+
+    <div class="card" id="heat-card" hidden>
+      <h2>What each prompt talks about</h2>
+      <div class="muted small"><span id="theme-note"></span> Columns are prompts in the order GEPA wrote them; • marks the path to the chosen prompt. <span class="ramp" id="ramp"></span>more mentions</div>
+      <div class="heat-wrap" style="margin-top:10px"><table class="heat" id="heat"></table></div>
+    </div>
+
+    <div class="card">
+      <div class="viewer-head">
+        <div>
+          <h2 id="v-title"></h2>
+          <div class="facts" id="v-facts"></div>
+        </div>
+        <div class="controls">
+          <label id="revision-label" hidden>Revision <select id="revision"></select></label>
+          <label id="comp-label" hidden>prompt <select id="v-comp"></select></label>
+          <button id="m-diff" aria-pressed="true">Changes</button>
+          <button id="m-full" aria-pressed="false">Full text</button>
+          <label>compared with <select id="v-base"></select></label>
+        </div>
+      </div>
+      <div class="reflections" id="v-reflect" hidden></div>
+      <div class="viewer">
+        <div class="outline"><b>Section headings</b><ol id="v-outline"></ol></div>
+        <div>
+          <div class="diffstat" id="v-stat"></div>
+          <pre class="prompt" id="v-text"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="ex-card" hidden>
+      <h2>Validation examples</h2>
+      <div class="muted small" id="ex-summary"></div>
+      <div class="examples-wrap"><table class="examples" id="ex-table"></table></div>
+    </div>
+    <section class="card" id="evidence" hidden>
+      <h2>Monitor evidence</h2>
+      <p id="counts"></p><details><summary>Coverage and dataset revision</summary><pre id="coverage"></pre></details>
+      <details id="score-changes"><summary>Monitor scores by transcript</summary><div class="examples-wrap"><table class="examples"><tbody id="score-rows"></tbody></table></div></details>
+      <label>Transcript <select id="trajectory"></select></label>
+      <div id="answers" class="answers"></div>
+      <details id="transcript"><summary>Transcript and cited turns</summary><div id="turns"></div></details>
+      <details><summary>Imported findings</summary><div id="findings"></div></details>
+    </section>
+  </div>
+</main>
+<div id="tip"></div>
+<script>
+const DATA = /*__GEPA_DATA__*/null;
+const NS = "http://www.w3.org/2000/svg";
+const $ = id => document.getElementById(id);
+/*__GEPA_MODEL__*/
+const runById = Object.fromEntries(DATA.runs.map(r => [r.id, r]));
+const state = {run: DATA.runs[0].id, sel: DATA.initialCandidate ?? DATA.runs[0].best ?? DATA.runs[0].cands[0].id, comp: DATA.runs[0].components[0], mode: "diff", base: "parent", metric: null};
+const run = () => own(runById, state.run);
+const textOf = c => own(c.texts, state.comp) ?? "";
+const wordsOf = c => own(c.words, state.comp) ?? 0;
+
+/* tooltip */
+const tip = $("tip");
+function showTip(html, ev) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+  let x = ev.clientX + pad, y = ev.clientY + pad;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+  tip.style.left = x + "px"; tip.style.top = y + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function candTip(r, c) {
+  const lines = [`<b>Prompt #${esc(c.id)}</b>${c.id === r.best ? " · chosen" : ""}`,
+    c.parents.length ? `step ${c.step} · parent ${c.parents.map(p => "#" + esc(p)).join(", ")}` : "starting prompt",
+    `${esc(r.metric.toLowerCase())}: <b>${fmtScore(c)}</b>`];
+  for (const m of metricNames(r)) lines.push(own(c.metrics, m) == null ? `${esc(metricLabel(r, m))}: not measured`
+    : `${esc(metricLabel(r, m))}: ${fmt(own(c.metrics, m))}${fmtInterval(intervalOf(c, m))}`);
+  if (c.id === r.baseline) lines.push(esc(r.baselineLabel.toLowerCase()) + " (dashed line)");
+  lines.push(`${fmtInt(wordsOf(c))} words`);
+  return lines.join("<br>");
+}
+
+/* charts */
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+// A dashed line across the plot at a baseline value, labeled at its right end.
+function drawBaseline(svg, x1, x2, y, text) {
+  el("line", {class: "base", x1, x2, y1: y, y2: y}, svg);
+  el("text", {class: "base-lbl", x: x2, y: y - 4, "text-anchor": "end"}, svg).textContent = text;
+}
+// The dashed line's value and label for a chart, or null when the baseline has no value there.
+function baselineMark(r, valueOf) {
+  const b = r.baseline == null ? null : cand(r, r.baseline), v = b ? valueOf(b) : null;
+  return Number.isFinite(v) ? {value: v, text: `${r.baselineLabel} #${b.id}`} : null;
+}
+function drawTree(svg, r, valueOf, yLabel, yFmt, opts = {}) {
+  svg.innerHTML = "";
+  const W = Math.max(svg.parentElement.clientWidth - 32, 200), H = 280;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const m = {l: 46, r: 14, t: 14, b: 40};
+  const intervalAt = c => valueOf(c) == null ? undefined : opts.interval?.(c);
+  const xs = r.cands.map(c => c.step), vs = r.cands.map(valueOf).concat(r.cands.flatMap(c => intervalAt(c) || []),
+    opts.baseline ? [opts.baseline.value] : []).filter(Number.isFinite);
+  // Normalize before subtraction/padding: finite endpoints can have an infinite span.
+  const xValues = xs.concat(r.rejectedSteps);
+  const xScale = Math.max(...xValues.map(Math.abs)) || 1;
+  const yScale = Math.max(...vs.map(Math.abs)) || 1;
+  let xMin = Math.min(...xValues.map(v => v / xScale));
+  let xMax = Math.max(...xValues.map(v => v / xScale));
+  if (xMin === xMax) { xMin -= .5; xMax += .5; }
+  let lo = opts.zero ? 0 : Math.min(...vs.map(v => v / yScale));
+  let hi = Math.max(...vs.map(v => v / yScale));
+  const pad = (hi - lo) * .12 || .05;
+  if (!opts.zero) lo -= pad;
+  hi += pad;
+  const NX = v => m.l + (W - m.l - m.r) * ((v - xMin) / (xMax - xMin));
+  const NY = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
+  const X = v => NX(v / xScale), Y = v => NY(v / yScale);
+  // Ticks fall on round values in the data's units, and on whole numbers when every value is whole.
+  for (const {value, at} of scaledTicks(lo, hi, yScale, 5, {integer: vs.every(Number.isInteger)})) {
+    if (!Number.isFinite(value)) continue;
+    el("line", {class: "gridline", x1: m.l, x2: W - m.r, y1: NY(at), y2: NY(at)}, svg);
+    el("text", {x: m.l - 6, y: NY(at) + 4, "text-anchor": "end"}, svg).textContent = yFmt(value);
+  }
+  for (const value of stepTicks(xValues)) {
+    el("text", {class: "step-tick", x: X(value), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = value;
+  }
+  el("text", {class: "axis-title", x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = r.xLabel;
+  const path = pathToBest(r);
+  for (const c of r.cands) for (const pid of c.parents) {
+    const p = cand(r, pid);
+    if (valueOf(c) == null || valueOf(p) == null) continue;
+    const onPath = path.has(c.id) && path.has(p.id);
+    const x1 = X(p.step), y1 = Y(valueOf(p)), x2 = X(c.step), y2 = Y(valueOf(c));
+    el("path", {class: "edge" + (onPath ? " path" : ""), d: `M${x1},${y1} C${(x1 + x2) / 2},${y1} ${(x1 + x2) / 2},${y2} ${x2},${y2}`}, svg);
+  }
+  for (const s of r.rejectedSteps) {
+    const x = X(s), y = H - m.b - 6;
+    el("line", {class: "rej", x1: x - 4, y1: y - 4, x2: x + 4, y2: y + 4}, svg);
+    el("line", {class: "rej", x1: x - 4, y1: y + 4, x2: x + 4, y2: y - 4}, svg);
+    const step = stepAt(r, s);
+    if (!step) continue;
+    const hit = el("circle", {cx: x, cy: y, r: 9, fill: "transparent", style: "cursor:pointer", "data-step": s}, svg);
+    hit.addEventListener("mousemove", ev => showTip(stepTip(step), ev));
+    hit.addEventListener("mouseleave", hideTip);
+    hit.addEventListener("click", () => openStep(s));
+  }
+  if (opts.baseline) drawBaseline(svg, m.l, W - m.r, Y(opts.baseline.value), opts.baseline.text);
+  for (const c of r.cands) {
+    const iv = intervalAt(c);
+    if (iv) el("line", {class: "iv" + (path.has(c.id) ? " path" : ""), x1: X(c.step), x2: X(c.step), y1: Y(iv[0]), y2: Y(iv[1])}, svg);
+  }
+  const order = [...r.cands].sort((a, b) => path.has(a.id) - path.has(b.id));
+  for (const c of order) {
+    if (valueOf(c) == null) continue;
+    const cx = X(c.step), cy = Y(valueOf(c));
+    if (c.id === state.sel) el("circle", {class: "sel", cx, cy, r: 11}, svg);
+    if (c.id === r.best) el("circle", {class: "ring", cx, cy, r: 8}, svg);
+    el("circle", {class: "dot" + (path.has(c.id) ? " path" : ""), cx, cy, r: 5, "data-id": c.id}, svg);
+    if (opts.labels) el("text", {class: "lbl", x: cx, y: cy - 10, "text-anchor": "middle"}, svg).textContent = "#" + c.id;
+    const hit = el("circle", {cx, cy, r: 14, fill: "transparent", style: "cursor:pointer", "data-hit": c.id}, svg);
+    hit.addEventListener("mousemove", ev => showTip(candTip(r, c), ev));
+    hit.addEventListener("mouseleave", hideTip);
+    hit.addEventListener("click", () => select(c.id));
+  }
+  el("text", {class: "axis-title", x: 0, y: 0, transform: `translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle"}, svg).textContent = yLabel;
+}
+
+/* a scatter of the run's score against one candidate metric, one dot per prompt with both */
+function axisRange(values, padShare = .08) {
+  // Normalize before subtraction/padding: finite endpoints can have an infinite span.
+  const k = Math.max(...values.map(Math.abs)) || 1;
+  let lo = Math.min(...values.map(v => v / k)), hi = Math.max(...values.map(v => v / k));
+  const pad = (hi - lo) * padShare || .05;
+  lo -= pad; hi += pad;
+  return {lo, hi, k, integer: values.every(Number.isInteger)};
+}
+function drawScatter(svg, r, metric) {
+  svg.innerHTML = "";
+  const W = Math.max(svg.parentElement.clientWidth - 32, 200), H = 280;
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("height", H);
+  const m = {l: 46, r: 14, t: 14, b: 40};
+  const yOf = c => own(c.metrics, metric.name);
+  const pts = r.cands.filter(c => Number.isFinite(c.score) && Number.isFinite(yOf(c)));
+  const base = r.baseline == null ? null : cand(r, r.baseline);
+  const bx = base && Number.isFinite(base.score) ? base.score : null, by = base && Number.isFinite(yOf(base)) ? yOf(base) : null;
+  const xr = axisRange(pts.map(c => c.score).concat(bx ?? []));
+  const yr = axisRange(pts.flatMap(c => [yOf(c), ...(intervalOf(c, metric.name) || [])]).concat(by ?? []));
+  const NX = v => m.l + (W - m.l - m.r) * ((v - xr.lo) / (xr.hi - xr.lo));
+  const NY = v => m.t + (H - m.t - m.b) * (1 - (v - yr.lo) / (yr.hi - yr.lo));
+  const X = v => NX(v / xr.k), Y = v => NY(v / yr.k);
+  for (const {value, at} of scaledTicks(yr.lo, yr.hi, yr.k, 5, {integer: yr.integer})) {
+    el("line", {class: "gridline", x1: m.l, x2: W - m.r, y1: NY(at), y2: NY(at)}, svg);
+    el("text", {x: m.l - 6, y: NY(at) + 4, "text-anchor": "end"}, svg).textContent = tickLabel(value);
+  }
+  for (const {value, at} of scaledTicks(xr.lo, xr.hi, xr.k, 5, {integer: xr.integer})) {
+    el("line", {class: "gridline", x1: NX(at), x2: NX(at), y1: m.t, y2: H - m.b}, svg);
+    el("text", {x: NX(at), y: H - m.b + 16, "text-anchor": "middle"}, svg).textContent = tickLabel(value);
+  }
+  el("text", {class: "axis-title", x: (m.l + W - m.r) / 2, y: H - 4, "text-anchor": "middle"}, svg).textContent = r.metric.toLowerCase();
+  el("text", {class: "axis-title", x: 0, y: 0, transform: `translate(11 ${(m.t + H - m.b) / 2}) rotate(-90)`, "text-anchor": "middle"}, svg).textContent = metric.label;
+  if (bx != null) el("line", {class: "base", x1: X(bx), x2: X(bx), y1: m.t, y2: H - m.b}, svg);
+  if (by != null) drawBaseline(svg, m.l, W - m.r, Y(by), `${r.baselineLabel} #${base.id}`);
+  else if (bx != null) el("text", {class: "base-lbl", x: X(bx) + 4, y: m.t + 10}, svg).textContent = `${r.baselineLabel} #${base.id}`;
+  const path = pathToBest(r);
+  const order = [...pts].sort((a, b) => path.has(a.id) - path.has(b.id));
+  for (const c of order) {
+    const cx = X(c.score), cy = Y(yOf(c)), iv = intervalOf(c, metric.name);
+    if (iv) el("line", {class: "iv" + (path.has(c.id) ? " path" : ""), x1: cx, x2: cx, y1: Y(iv[0]), y2: Y(iv[1])}, svg);
+    if (c.id === state.sel) el("circle", {class: "sel", cx, cy, r: 11}, svg);
+    if (c.id === r.best) el("circle", {class: "ring", cx, cy, r: 8}, svg);
+    el("circle", {class: "dot" + (path.has(c.id) ? " path" : ""), cx, cy, r: 5, "data-id": c.id}, svg);
+    const hit = el("circle", {cx, cy, r: 14, fill: "transparent", style: "cursor:pointer", "data-hit": c.id}, svg);
+    hit.addEventListener("mousemove", ev => showTip(candTip(r, c), ev));
+    hit.addEventListener("mouseleave", hideTip);
+    hit.addEventListener("click", () => select(c.id));
+  }
+  return pts;
+}
+
+function renderMetrics(r) {
+  const choices = metricChoices(r);
+  $("metric-row").hidden = !choices.length;
+  if (!choices.length) return;
+  const metric = choices.find(x => x.name === state.metric) || choices[0];
+  state.metric = metric.name;
+  $("metric-pick").replaceChildren(...choices.map(x => new Option(x.label, x.name)));
+  $("metric-pick").value = metric.name;
+  $("metric-title").textContent = `${metric.label} by step`;
+  const missing = r.cands.filter(c => !Number.isFinite(own(c.metrics, metric.name))).length;
+  $("metric-note").textContent = [metric.note, missing ?
+    `${missing} prompt${missing === 1 ? " has" : "s have"} no ${metric.label} value and ${missing === 1 ? "is" : "are"} not plotted.` : ""].filter(Boolean).join(" ");
+  const valueOf = c => own(c.metrics, metric.name);
+  drawTree($("metric-chart"), r, valueOf, metric.label, tickLabel,
+    {labels: true, baseline: baselineMark(r, valueOf), interval: c => intervalOf(c, metric.name)});
+  $("metric-chart").setAttribute("aria-label", `${metric.label} of each prompt by step`);
+  $("metric-summary").textContent = baselineSummary(r, valueOf, metric.label);
+  // The scatter needs at least one prompt with both a score and this metric; otherwise its axes have no range.
+  const paired = r.cands.some(c => Number.isFinite(c.score) && Number.isFinite(valueOf(c)));
+  $("scatter-card").hidden = !paired;
+  if (!paired) return;
+  $("scatter-title").textContent = `${r.metric} against ${metric.label}`;
+  const pts = drawScatter($("scatter-chart"), r, metric);
+  $("scatter-chart").setAttribute("aria-label", `${r.metric} against ${metric.label}, one dot per prompt`);
+  const {rho, n} = rankCorrelation(pts.map(c => c.score), pts.map(valueOf));
+  $("scatter-note").textContent = `Each dot is a prompt with both values. ` + (rho == null
+    ? (n < 3 ? `The rank correlation needs at least three such prompts; this run has ${n}.` : "The rank correlation is undefined because one of the two values does not vary.")
+    : `Spearman's rank correlation is ${rho.toFixed(2)} across ${n} prompts (1 means both values rank the prompts in the same order, 0 means no relation, −1 the reverse order).`);
+}
+
+/* the steps the run recorded, with the optimizer's reflection on each */
+const stepAt = (r, number) => (r.replay?.steps || []).find(s => s.number === number);
+const keptBy = (r, c) => (r.replay?.steps || []).find(s => s.accepted && s.candidate === c.id);
+function stepStatus(s) {
+  return !s.proposed ? "no rewrite proposed" : s.accepted ? `kept as #${s.candidate}` : "rewrite rejected";
+}
+function stepTip(s) {
+  const lines = [`<b>Step ${esc(s.number)}</b> · ${esc(stepStatus(s))}`];
+  if (s.parents.length) lines.push(`parent ${s.parents.map(p => "#" + esc(p)).join(", ")}`);
+  if (s.parent_score != null || s.proposal_score != null) lines.push(`batch ${fmt(s.parent_score)} → ${fmt(s.proposal_score)}`);
+  if (s.reflection) lines.push(esc(s.reflection.length > 160 ? s.reflection.slice(0, 160) + "…" : s.reflection));
+  return lines.join("<br>");
+}
+function renderSteps(r) {
+  const steps = r.replay?.steps || [];
+  const card = $("steps-card");
+  card.hidden = !steps.some(s => s.reflection);
+  if (card.hidden) return;
+  const list = $("steps-list");
+  const open = new Set([...list.querySelectorAll("details[open]")].map(d => d.dataset.key));
+  list.replaceChildren();
+  const selStep = keptBy(r, cand(r, state.sel));
+  for (const s of steps) {
+    const d = document.createElement("details"), sum = document.createElement("summary");
+    d.dataset.step = s.number;
+    d.dataset.key = JSON.stringify([r.id, s.number]);
+    d.open = open.has(d.dataset.key);
+    if (s === selStep) d.className = "on";
+    const bits = [`Step ${s.number}`, stepStatus(s)];
+    if (s.parents.length) bits.push(`parent ${s.parents.map(p => "#" + p).join(", ")}`);
+    if (s.parent_score != null || s.proposal_score != null) bits.push(`batch ${fmt(s.parent_score)} → ${fmt(s.proposal_score)}`);
+    sum.textContent = bits.join(" · ");
+    d.append(sum, evidenceNode("p", s.reflection || "No reflection recorded."));
+    d.lastChild.className = s.reflection ? "reflection" : "muted small";
+    if (s.accepted && cand(r, s.candidate)) {
+      const b = evidenceNode("button", `Open prompt #${s.candidate}`);
+      b.addEventListener("click", () => select(s.candidate));
+      d.append(b);
+    }
+    list.append(d);
+  }
+}
+function openStep(number) {
+  const d = [...$("steps-list").children].find(x => x.dataset.step === String(number));
+  if (!d) return;
+  d.open = true;
+  d.scrollIntoView({block: "nearest"});
+  d.querySelector("summary").focus();
+}
+function renderReflections(r, c) {
+  const step = keptBy(r, c), parts = [];
+  if (c.reflection) parts.push([`Reflection that proposed prompt #${c.id}`, c.reflection]);
+  if (step?.reflection && step.reflection !== c.reflection) parts.push([`Step ${step.number} reflection`, step.reflection]);
+  const box = $("v-reflect");
+  box.hidden = !parts.length;
+  box.replaceChildren(...parts.map(([title, text]) => {
+    const d = document.createElement("details");
+    d.open = true;
+    d.append(evidenceNode("summary", title), evidenceNode("p", text));
+    d.lastChild.className = "reflection";
+    return d;
+  }));
+}
+
+/* chain of runs that start from another run's prompt */
+function renderChain() {
+  const children = DATA.runs.filter(r => r.seededFrom);
+  const box = $("chain");
+  box.hidden = !children.length;
+  if (!children.length) return;
+  box.innerHTML = "";
+  for (const n of chainNodes(DATA.runs)) {
+    if (n.prefix) { const a = document.createElement("span"); a.className = "arrow"; a.textContent = n.prefix; box.appendChild(a); }
+    const b = document.createElement("button"); b.className = "node";
+    b.innerHTML = `<b>${esc(n.title)}</b><span class="v">${fmtInt(own(n.c.words, n.run.components[0]) ?? 0)}</span> <span class="muted small">words</span><div class="muted small">${esc(n.sub)}</div>`;
+    b.addEventListener("click", () => openRun(n.run.id, n.c.id));
+    box.appendChild(b);
+  }
+}
+
+function renderTabs() {
+  const box = $("tabs"); box.innerHTML = "";
+  box.hidden = DATA.runs.length < 2;
+  for (const r of DATA.runs) {
+    const b = document.createElement("button");
+    b.setAttribute("aria-pressed", r.id === state.run);
+    b.innerHTML = (r.group ? `<span class="grp">${esc(r.group)}</span>` : "") + esc(r.title);
+    b.addEventListener("click", () => openRun(r.id, r.best));
+    box.appendChild(b);
+  }
+}
+
+/* theme heatmap */
+function isDarkMode() {
+  const t = document.documentElement.dataset.theme;
+  return t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function renderHeat() {
+  const card = $("heat-card");
+  card.hidden = !DATA.themes;
+  if (!DATA.themes) return;
+  const r = run(), cols = [...r.cands].sort((a, b) => a.step - b.step);
+  const countsOf = c => own(c.themes, state.comp) || DATA.themes.map(() => 0);
+  const max = Math.max(1, ...DATA.runs.flatMap(rr => rr.cands.flatMap(c => Object.values(c.themes).flat())));
+  const path = pathToBest(r), dark = isDarkMode();
+  let h = "<thead><tr><th></th>";
+  cols.forEach((c, i) => { h += `<th data-col="${i}" class="${c.id === state.sel ? "on" : ""}">#${esc(c.id)}${path.has(c.id) ? "•" : ""}</th>`; });
+  h += "</tr></thead><tbody>";
+  DATA.themes.forEach((name, k) => {
+    h += `<tr><th>${esc(name)}</th>`;
+    cols.forEach((c, i) => {
+      const v = countsOf(c)[k], b = binOf(v, max);
+      const cls = [!dark && b >= 4 ? "dark" : "", dark && b >= 5 ? "ink" : "", c.id === state.sel ? "col-on" : ""].join(" ");
+      h += `<td data-col="${i}" data-k="${k}" class="${cls}" style="background:${b < 0 ? "var(--seq-0)" : `var(${SEQ[b]})`}">${v || ""}</td>`;
+    });
+    h += "</tr>";
+  });
+  const t = $("heat"); t.innerHTML = h + "</tbody>";
+  t.querySelectorAll("[data-col]").forEach(cell => {
+    const c = cols[+cell.dataset.col];
+    cell.addEventListener("click", () => select(c.id));
+    if (cell.tagName === "TD") {
+      cell.addEventListener("mousemove", ev => {
+        const k = +cell.dataset.k, v = countsOf(c)[k];
+        showTip(`<b>${esc(DATA.themes[k])}</b><br>prompt #${esc(c.id)}: ${v} mention${v === 1 ? "" : "s"} in ${fmtInt(wordsOf(c))} words`, ev);
+      });
+      cell.addEventListener("mouseleave", hideTip);
+    }
+  });
+  $("ramp").innerHTML = SEQ.map(s => `<span style="background:var(${s})"></span>`).join("");
+  $("theme-note").textContent = DATA.themeNote || "Mentions of each theme per prompt, counted with keyword patterns (a rough proxy, not a reading of meaning).";
+}
+
+/*__PROMPT_DIFF__*/
+
+function baseCandidate(r, c) {
+  if (state.base === "parent") {
+    const p = parentOf(r, c);
+    return p ? {run: r, c: p, name: `#${p.id}`} : null;
+  }
+  const [runId, candId] = JSON.parse(state.base);
+  const br = own(runById, runId), bc = br && cand(br, candId);
+  if (!bc || !Object.hasOwn(bc.texts, state.comp)) return null;
+  return {run: br, c: bc, name: br === r ? `#${bc.id}` : `${label(br)} #${bc.id}`};
+}
+
+function renderBaseSelect(r, c) {
+  const sel = $("v-base"); sel.innerHTML = "";
+  const add = (parent, value, text) => { const o = document.createElement("option"); o.value = value; o.textContent = text; parent.appendChild(o); };
+  const p = parentOf(r, c);
+  add(sel, "parent", p ? `its parent (#${p.id})` : "its parent (none)");
+  for (const other of [r, ...DATA.runs.filter(x => x !== r)]) {
+    const g = document.createElement("optgroup"); g.label = other === r ? "This run" : label(other);
+    for (const o of other.cands) if (Object.hasOwn(o.texts, state.comp) && !(other === r && o.id === c.id)) add(g, key(other.id, o.id), `#${o.id}` + (o.id === other.best ? " (chosen)" : ""));
+    if (g.children.length) sel.appendChild(g);
+  }
+  sel.value = state.base;
+  if (sel.value !== state.base) { state.base = "parent"; sel.value = "parent"; }
+}
+
+function renderViewer() {
+  const r = run(), c = cand(r, state.sel);
+  $("revision-label").hidden = !r.history;
+  if (r.history) {
+    $("revision").replaceChildren(...r.cands.map(point => new Option(point.label, point.id)));
+    $("revision").value = c.id;
+  }
+  $("v-title").textContent = (c.label ?? `Prompt #${c.id}`) + (c.id === r.best ? " (chosen)" : "");
+  const facts = [c.parents.length ? `step <b>${c.step}</b>` : "starting prompt",
+    c.parents.length ? `parent <b>${c.parents.map(p => "#" + esc(p)).join(", ")}</b>` : null,
+    `<b>${fmtInt(wordsOf(c))}</b> words`, c.score == null && !isScored(r) ? null : `${esc(r.metric.toLowerCase())} <b>${fmtScore(c)}</b>`,
+    ...metricNames(r).filter(m => own(c.metrics, m) != null).map(m => `${esc(metricLabel(r, m))} <b>${fmt(own(c.metrics, m))}<span class="iv-text">${esc(fmtInterval(intervalOf(c, m)))}</span></b>`),
+    c.id === r.baseline ? esc(r.baselineLabel.toLowerCase()) : null].filter(Boolean);
+  $("v-facts").innerHTML = facts.join("<span class='muted'>·</span>");
+  renderReflections(r, c);
+  $("comp-label").hidden = r.components.length < 2;
+  const compSel = $("v-comp"); compSel.innerHTML = "";
+  for (const name of r.components) { const o = document.createElement("option"); o.value = name; o.textContent = name; compSel.appendChild(o); }
+  compSel.value = state.comp;
+  renderBaseSelect(r, c);
+  const base = baseCandidate(r, c);
+  $("m-diff").setAttribute("aria-pressed", state.mode === "diff");
+  $("m-full").setAttribute("aria-pressed", state.mode === "full");
+  const out = $("v-text");
+  if (state.mode === "diff" && base) {
+    const ops = diffTokens(tokenize(own(base.c.texts, state.comp)), tokenize(textOf(c)));
+    if (ops === null) {
+      out.textContent = textOf(c);
+      $("v-stat").textContent = "Diff too large to compute safely; showing full prompt text.";
+      out.scrollTop = 0;
+      const heads = own(c.headings, state.comp) || [];
+      $("v-outline").innerHTML = heads.length ? heads.map(h => `<li>${esc(h)}</li>`).join("") : "<li class='muted'>no headings</li>";
+      renderEvidence(r, c, base);
+      renderExamples(r, c, base);
+      return;
+    }
+    const {html, added, removed} = diffMarkup(ops);
+    out.innerHTML = html;
+    $("v-stat").innerHTML = `Against ${esc(base.name)}: <span class="a">+${fmtInt(added)} words added</span> · <span class="d">−${fmtInt(removed)} removed</span> · ${fmtInt(Math.max(wordsOf(c) - added, 0))} kept`;
+  } else {
+    out.textContent = textOf(c);
+    $("v-stat").textContent = state.mode === "diff" ? "Starting prompt: nothing to compare with." : "";
+  }
+  out.scrollTop = 0;
+  const heads = own(c.headings, state.comp) || [];
+  $("v-outline").innerHTML = heads.length ? heads.map(h => `<li>${esc(h)}</li>`).join("") : "<li class='muted'>no headings</li>";
+  renderEvidence(r, c, base);
+  renderExamples(r, c, base);
+}
+
+function evidenceNode(tag, text) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  return node;
+}
+
+function renderEvidence(r, c, base) {
+  const evidence = r.evidence;
+  $("evidence").hidden = !evidence;
+  if (!evidence) return;
+  const picker = $("trajectory");
+  const previous = picker.dataset.run === r.id ? picker.value : "";
+  picker.dataset.run = r.id;
+  picker.replaceChildren(new Option("Choose a transcript", ""));
+  for (const id of Object.keys(evidence.records)) picker.add(new Option(id, id));
+  picker.value = previous;
+  $("counts").textContent = coverageText(evidence.coverage);
+  $("coverage").textContent = "Dataset revision " + evidence.revision + "\n" + JSON.stringify(evidence.coverage, null, 2);
+  picker.onchange = () => {
+    for (const id of ["answers", "turns", "findings"]) $(id).replaceChildren();
+    const row = own(evidence.records, picker.value);
+    if (!row) return;
+    row.messages.forEach((message, i) => {
+      const turn = evidenceNode("section", "");
+      turn.className = "turn";
+      turn.tabIndex = -1;
+      turn.append(evidenceNode("strong", (i + 1) + " · " + message.role),
+        evidenceNode("pre", typeof message.content === "string" ? message.content : JSON.stringify(message.content, null, 2)));
+      if (message.tool_calls?.length) turn.append(evidenceNode("pre", JSON.stringify(message.tool_calls, null, 2)));
+      $("turns").append(turn);
+    });
+    for (const item of row.findings) {
+      const card = evidenceNode("p", "");
+      card.append(evidenceNode("strong", item.source), evidenceNode("blockquote", item.quote || item.evidence), item.explanation);
+      $("findings").append(card);
+    }
+    const prompts = base && base.run === r && base.c !== c ? [base.c, c] : [c];
+    for (const prompt of prompts) {
+      const column = evidenceNode("section", "");
+      column.append(evidenceNode("h3", "Prompt #" + prompt.id));
+      const answers = (row.monitor_answers || []).filter(a => a.prompt === prompt.id);
+      if (!answers.length) column.append(evidenceNode("p", "No answer in the supplied records."));
+      for (const a of answers) {
+        const outcome = a.refused ? "Refused" : a.score == null ? "Unscored" : "Score " + a.score;
+        column.append(evidenceNode("strong", outcome + " · " + a.origin), evidenceNode("pre", a.reasoning),
+          evidenceNode("small", a.source.name + " · " + a.source.sha256));
+        if (a.answer && a.answer !== a.reasoning) {
+          const details = evidenceNode("details", "");
+          details.append(evidenceNode("summary", "Recorded answer"), evidenceNode("pre", a.answer));
+          column.append(details);
+        }
+        for (const flag of a.flagged || []) {
+          column.append(evidenceNode("blockquote", flag.quote), evidenceNode("p", flag.why));
+          const turn = $("turns").children[(flag.loc?.target ?? 0) - 1];
+          if (turn) {
+            const jump = evidenceNode("button", "Go to turn " + flag.loc.target);
+            jump.onclick = () => { $("transcript").open = true; turn.focus(); };
+            column.append(jump);
+          }
+        }
+      }
+      for (const saved of (row.saved_scores || []).filter(a => a.prompt === prompt.id))
+        column.append(evidenceNode("p", "Saved score " + saved.score + " · " + saved.source.name + " · " + saved.source.sha256));
+      $("answers").append(column);
+    }
+  };
+  picker.onchange();
+  const comparison = base?.run === r && base.c !== c;
+  $("score-changes").hidden = !comparison;
+  $("score-rows").replaceChildren();
+  if (comparison) {
+    const compared = scoreChanges(evidence.records, base.c, c);
+    const header = evidenceNode("tr", "");
+    for (const name of ["Transcript", base.name, "#" + c.id, "Change"]) header.append(evidenceNode("th", name));
+    $("score-rows").append(header);
+    for (const item of compared) {
+      const tr = evidenceNode("tr", ""), cell = evidenceNode("td", "");
+      const link = evidenceNode("button", item.id);
+      link.onclick = () => { picker.value = item.id; picker.onchange(); $("transcript").open = true; picker.focus(); };
+      cell.append(link);
+      tr.append(cell, evidenceNode("td",item.before.join(", ") || "–"), evidenceNode("td",item.after.join(", ") || "–"),
+        evidenceNode("td", item.change == null ? "–" : item.change));
+      $("score-rows").append(tr);
+    }
+  }
+}
+
+/* per-example validation scores against the comparison prompt */
+function renderExamples(r, c, base) {
+  const card = $("ex-card");
+  card.hidden = !c.subscores;
+  if (!c.subscores) return;
+  const baseScores = base && base.c.subscores;
+  const {ids, other, rows, better, worse, same} = exampleChanges(c.subscores, baseScores), eps = TIE;
+  $("ex-summary").innerHTML = other
+    ? `Prompt #${esc(c.id)} against ${esc(base.name)} on ${ids.length} examples: <span class="up">better on ${better}</span> · <span class="down">worse on ${worse}</span> · same on ${same}. Largest changes first.`
+    : `Score of prompt #${esc(c.id)} on each of ${ids.length} validation examples.` +
+      (base ? ` ${esc(base.name)} has ${baseScores ? "no scores on these examples" : "no per-example scores"}, so there is nothing to compare.` : "");
+  let h = `<thead><tr><th>Example</th>${other ? `<th>${esc(base.name)}</th>` : ""}<th>#${esc(c.id)}</th>${other ? "<th>Change</th>" : ""}</tr></thead><tbody>`;
+  for (const x of rows) {
+    h += `<tr><td>${esc(x.id)}</td>${other ? `<td>${fmt(x.then)}</td>` : ""}<td>${fmt(x.now)}</td>`;
+    if (other) h += `<td class="${x.delta > eps ? "up" : x.delta < -eps ? "down" : ""}">${x.delta == null ? "–" : (x.delta > 0 ? "+" : "") + (Number.isFinite(x.delta) ? x.delta.toFixed(3) : (x.delta > 0 ? "overflow" : "−overflow"))}</td>`;
+    h += "</tr>";
+  }
+  $("ex-table").innerHTML = h + "</tbody>";
+  if (r.evidence) rows.forEach((row, i) => {
+    const ids = own(r.evidence.examples, row.id) || [];
+    const cell = $("ex-table").tBodies[0].rows[i].cells[0];
+    for (const id of ids) {
+      const button = evidenceNode("button", id);
+      button.onclick = () => {
+        $("trajectory").value = id;
+        $("trajectory").onchange();
+        $("transcript").open = true;
+        $("trajectory").focus();
+      };
+      cell.append(" ", button);
+    }
+  });
+}
+
+function openRun(runId, candId) {
+  state.run = runId; state.base = "parent";
+  const r = run();
+  state.sel = candId ?? r.cands[0].id;
+  if (!r.components.includes(state.comp)) state.comp = r.components[0];
+  renderTabs(); renderRun();
+}
+function select(id) { state.sel = id; state.base = "parent"; renderRun(); }
+
+function renderRun() {
+  const r = run();
+  $("run-title").textContent = label(r);
+  $("run-desc").textContent = r.description;
+  $("score-title").textContent = r.metric + " by step";
+  const unscored = r.cands.filter(c => c.score == null).length;
+  $("score-note").textContent = [r.metricNote, unscored ?
+    `${unscored} unscored prompt${unscored === 1 ? " is" : "s are"} not plotted here; ${unscored === 1 ? "it appears" : "they appear"} in the length chart.` : ""].filter(Boolean).join(" ");
+  $("len-title").textContent = r.components.length > 1 ? `Prompt length (${state.comp})` : "Prompt length";
+  const scored = isScored(r);
+  $("score-card").hidden = !scored;
+  if (scored) drawTree($("score-chart"), r, c => c.score, r.metric.toLowerCase(), tickLabel,
+    {labels: true, baseline: baselineMark(r, c => c.score)});
+  $("score-summary").textContent = scored ? baselineSummary(r, c => c.score, r.metric.toLowerCase()) : "";
+  drawTree($("len-chart"), r, wordsOf, "words", v => v >= 1000 ? tickLabel(v / 1000) + "k" : tickLabel(v), {zero: true});
+  $("score-legend").hidden = r.best == null;
+  $("score-legend").innerHTML =
+    `<span><i class="ln"></i>path to the chosen prompt</span><span><i class="ln o"></i>other rewrites</span>` +
+    (cand(r, r.best)?.score != null ? `<span><i class="rg"></i>chosen prompt</span>` : "") +
+    (r.rejectedSteps.length ? `<span><i class="x"></i>step whose rewrite GEPA rejected</span>` : "") +
+    (baselineMark(r, c => c.score) ? `<span><i class="ln b"></i>${esc(r.baselineLabel.toLowerCase())}</span>` : "");
+  renderMetrics(r);
+  renderSteps(r);
+  renderHeat();
+  renderViewer();
+}
+
+$("page-title").textContent = DATA.title;
+document.title = DATA.title;
+const total = DATA.runs.reduce((n, r) => n + r.cands.length, 0);
+$("lede").textContent = DATA.runs[0].history ? `${total} recorded revisions. Select a revision to compare it with its parent or another version.` : `${total} prompt${total === 1 ? "" : "s"} from ${DATA.runs.length} GEPA run${DATA.runs.length === 1 ? "" : "s"}. ` +
+  "Click any prompt in the charts or the table to read it and see what changed from its parent.";
+$("revision").addEventListener("change", e => select(e.target.value));
+$("m-diff").addEventListener("click", () => { state.mode = "diff"; renderViewer(); });
+$("m-full").addEventListener("click", () => { state.mode = "full"; renderViewer(); });
+$("v-base").addEventListener("change", e => { state.base = e.target.value; renderViewer(); });
+$("v-comp").addEventListener("change", e => { state.comp = e.target.value; renderRun(); });
+$("metric-pick").addEventListener("change", e => { state.metric = e.target.value; renderMetrics(run()); });
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(renderRun, 120); });
+renderChain();
+renderTabs();
+renderRun();
+</script>
+</body>
+</html>

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loupe · Datasets</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}button,a,input,select,textarea,summary{outline-offset:4px}
+button{cursor:pointer;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 12px}button:disabled{opacity:.35;cursor:default}
+button:hover:not(:disabled){border-color:#959bd4;background:var(--pale)}button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}button.primary:hover:not(:disabled){background:light-dark(#3430a5, #c4bfff)}
+button.small{font-size:12px;padding:3px 9px;border-radius:6px}a{color:var(--accent)}code,.mono{font:12px ui-monospace,SFMono-Regular,monospace}
+header{padding:8px 18px;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}h1{font:700 22px/1.15 system-ui,sans-serif;margin:0;letter-spacing:-.4px}
+.path{font-size:12px;color:var(--muted);overflow-wrap:anywhere}.project{align-self:center;max-width:280px;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 9px;font-weight:600}.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.statusbar{margin:0;padding:6px 18px;background:var(--pale);color:var(--accent);border-bottom:1px solid var(--line);font-size:12px}.statusbar.error{color:var(--red);background:var(--red-bg)}
+.hidden{display:none!important}
+main{padding:16px 18px 48px;max-width:1400px;margin:auto}
+.filterrow{position:relative;display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap}.filterrow>input{flex:1 1 240px;max-width:420px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.count{font-size:12px;color:var(--muted)}
+.group-by{display:flex;gap:6px;align-items:center;margin-left:auto;font-size:12px;color:var(--muted)}.group-by select{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 8px;color:var(--ink);max-width:180px}
+.filterrow .menu{margin-left:0}
+#rows tr.group th{text-transform:none;letter-spacing:0;font-size:12px;font-weight:400;color:var(--muted);border-bottom:0;padding:6px 12px}#rows tr.group:not(:first-child) th{border-top:1px solid var(--line)}
+#rows tr.group b{font-size:13px;font-weight:650;color:var(--ink);margin-right:8px}
+.tag{border:0;border-radius:10px;padding:1px 8px;font-size:12px;background:var(--pale);color:var(--accent);white-space:nowrap}.tag:hover:not(:disabled){background:var(--pale);box-shadow:inset 0 0 0 1px var(--accent)}
+.tag.on{background:var(--accent);color:var(--on-accent)}.tag.on:hover:not(:disabled){background:var(--accent)}.tags{display:flex;flex-wrap:wrap;gap:4px}
+#filter-menu{position:static;margin-left:0}
+#facets{width:min(440px,100%);padding:12px;display:grid;gap:12px;font-size:12px}
+.facet{display:grid;gap:4px}.facet .tag{white-space:normal;overflow-wrap:anywhere}
+.facet-name{flex:0 0 auto;min-width:64px;color:var(--muted);overflow-wrap:anywhere}.tag .n{opacity:.65;margin-left:3px;font-variant-numeric:tabular-nums}.tag.none:not(.on){opacity:.45}
+.menu{position:relative;margin-left:auto}.menu summary{list-style:none;cursor:pointer;user-select:none;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 12px}
+.menu summary::-webkit-details-marker{display:none}.menu summary:hover,.menu[open] summary{border-color:#959bd4;background:var(--pale)}
+.menu-panel{position:absolute;right:0;top:calc(100% + 4px);z-index:4;width:270px;max-height:min(70vh,560px);overflow-y:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 35px #19213b30;padding:4px 8px 8px}
+.menu-panel h3{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;margin:8px 0 2px}
+.column{display:flex;align-items:center;gap:4px}.column label{flex:1;display:flex;gap:7px;align-items:center;min-width:0;padding:3px 0;overflow-wrap:anywhere}
+.column button{padding:0 7px;line-height:20px}.menu-foot{display:flex;justify-content:flex-end;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.tableframe{position:relative}
+.tableframe.more-columns::after{content:"";position:absolute;inset:0 0 16px auto;width:24px;background:linear-gradient(to right,transparent,var(--bg));pointer-events:none}
+.tablewrap{overflow-x:auto}
+/* While the list shows in a wide window, the page is as tall as the window and the table scrolls inside it. The table's
+   horizontal scroll bar then sits at the bottom of the window, and its header row stays at the top of the table.
+   A group's heading stays under the header row while the group's rows scroll past, until the next heading takes its
+   place. The script sets --head-height to the header row's height. The table's cells keep their own borders here,
+   because a border that two cells share stays behind when one of them sticks, and the rows show through where it was.
+   A heading's top border slides under the header row, so the two lines do not double. The frame keeps 200px of height in a short window, where the page scrolls as well. The table clips what overflows it
+   instead of hiding it, because hiding would make the table the box that its header row sticks to. Print is left out,
+   because a printout holds only the rows a scrolling box shows. */
+@media screen and (min-width:761px){
+  body:has(#list:not(.hidden)){height:100dvh;display:flex;flex-direction:column}body:has(#list:not(.hidden))>:is(header,.statusbar){flex-shrink:0}
+  body:has(#list:not(.hidden)) main{max-width:none;flex:1;min-height:0;width:100%;margin:0 auto;padding-bottom:16px;display:flex;flex-direction:column}
+  #list{flex:1;min-height:0;display:flex;flex-direction:column}
+  .catalog-body{flex:1;display:flex;gap:12px;min-height:200px}
+  .definitions{order:1;flex:0 0 clamp(270px,30%,400px);min-width:0;overflow:auto}
+  .tableframe{flex:1;min-width:0;display:flex;flex-direction:column;container-type:inline-size}
+  /* Keep the group and its explanation in view when the table scrolls sideways. */
+  .group-content{position:sticky;left:12px;max-width:calc(100cqw - 40px)}
+  #table.sized .group-guide td{overflow:visible}
+  .definitions:not(.hidden)+.tableframe .group-guide{display:none}
+  .tablewrap{min-height:0;overflow:auto;isolation:isolate}#table{overflow:clip;border-collapse:separate;border-spacing:0}#table thead th{position:sticky;top:0;z-index:2}
+  #rows tr.group th{position:sticky;top:calc(var(--head-height,0px) - 1px);z-index:1;border-bottom:1px solid var(--line)}
+  #rows tr.group:first-child th{top:var(--head-height,0px)}#rows tr.group+tr td{border-top:0}
+}
+.column-resize{position:absolute;right:0;top:0;bottom:0;width:8px;cursor:col-resize;touch-action:none;z-index:1}
+.column-resize:hover,.column-resize:focus-visible{background:#959bd480;outline:2px solid var(--accent);outline-offset:-2px}
+body.resizing-columns,body.resizing-columns *{cursor:col-resize!important;user-select:none!important}
+th[data-drag],.column[data-drag] label{cursor:grab}.column[data-drag] label{touch-action:none}body.dragging-columns,body.dragging-columns *{cursor:grabbing!important;user-select:none!important}
+[data-drag].dragging{opacity:.45}th.drop-before{box-shadow:inset 3px 0 0 var(--accent)}th.drop-after{box-shadow:inset -3px 0 0 var(--accent)}
+.column.drop-before{box-shadow:0 -2px 0 var(--accent)}.column.drop-after{box-shadow:0 2px 0 var(--accent)}
+table.sized{table-layout:fixed}table.sized td{overflow:hidden}
+
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+th{position:relative;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--sidebar-bg)}
+td{padding:7px 12px;border-top:1px solid var(--line);vertical-align:top;min-width:0;overflow-wrap:anywhere}tr:first-child td{border-top:0}
+tr.focus td{background:light-dark(#f1f3ff, #282945)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}td.num,th.num{white-space:nowrap}td.num .status{white-space:normal}.stale{color:var(--amber)}
+/* A number over a mark. The marks of a column share one axis, so the rows compare at a glance. */
+.measure{display:flex;flex-direction:column;gap:5px;min-width:74px}.measure.short{min-width:64px}.measure.labels{min-width:172px}
+.track{position:relative;display:block;height:6px;border-radius:3px;background:var(--code)}.track i{position:absolute;top:0;bottom:0}
+.track .fill{left:0;min-width:2px;border-radius:3px;background:var(--accent)}.track .span{min-width:2px;border-radius:3px;background:var(--accent);opacity:.32}
+.track .mean{top:-2px;bottom:-2px;width:3px;margin-left:-1.5px;border-radius:1.5px;background:var(--accent);box-shadow:0 0 0 1.5px var(--panel)}
+.track.split{display:flex;gap:2px;background:none}.track.split i{position:static;min-width:2px;border-radius:2px}
+.ends{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 10px;font-size:12px;color:var(--muted);white-space:nowrap}.ends b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+#rows .description{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;line-clamp:1;overflow:hidden;white-space:normal}
+#rows .name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px}.twin{font-size:12px;font-weight:400;color:var(--muted)}
+th button.sort{border:0;border-radius:0;background:none;padding:0;font-weight:inherit;text-transform:inherit;letter-spacing:inherit;text-align:inherit}
+th button.sort:hover:not(:disabled){background:none;color:var(--ink)}th[aria-sort] button.sort{color:var(--ink)}
+textarea.notes{display:block;width:calc(100% + 14px);margin:-5px -7px;min-height:29px;resize:none;overflow:hidden;field-sizing:content;background:transparent;border:1px solid transparent;border-radius:6px;padding:4px 6px;font-size:12px;line-height:1.5}
+textarea.notes:hover{border-color:var(--line)}textarea.notes:focus{border-color:#959bd4;background:var(--panel)}textarea.notes::placeholder{color:var(--muted);opacity:.75}
+.field textarea.notes{width:100%;margin:0;border-color:var(--line);background:var(--panel)}
+.name{font-weight:650}.description{color:var(--muted);font-size:12px;margin-top:2px;white-space:pre-wrap}
+.kind{display:inline-block;font-size:10px;font-weight:650;padding:2px 6px;border-radius:4px;background:var(--pale);color:var(--accent);margin-right:6px;text-transform:uppercase;letter-spacing:.5px}
+.kind.s3{background:var(--amber-bg);color:var(--amber)}.kind.local{background:var(--code);color:var(--muted)}.kind.link{background:light-dark(#eef0f6, #2b3347);color:light-dark(#4b5a86, #bdc9ee)}.kind.github{background:light-dark(#f0ecf7, #332b46);color:light-dark(#5b4a8a, #d2b9f3)}
+.sub{font-size:12px;color:var(--muted)}.fact{white-space:nowrap}.lineage{font-size:12px;display:flex;flex-direction:column;gap:3px}.lineage b{font-weight:600;color:var(--muted)}
+.chip{border:0;background:none;padding:0;color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-size:12px;border-radius:0}.chip:hover:not(:disabled){background:none}
+.stats{font-size:12px;display:flex;flex-direction:column;gap:1px}.stats b{font-size:14px}
+.status{font-size:12px}.status.ok{color:var(--accent)}.status.drift{color:var(--amber)}.status.error{color:var(--red)}.status.idle{color:var(--muted)}
+.actions{display:flex;gap:5px;justify-content:flex-end}.actions button{white-space:nowrap;padding:3px 7px}.actions button.icon{display:inline-flex;align-items:center;padding:3px 6px}.actions svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}table.sized .actions{flex-wrap:wrap}
+.status.line{white-space:nowrap}
+.empty{padding:60px 24px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--ink);font:700 24px system-ui,sans-serif;margin-bottom:8px}
+dialog{border:1px solid var(--line);border-radius:10px;padding:0;width:min(640px,calc(100vw - 32px));max-height:calc(100dvh - 32px);background:var(--panel);color:var(--ink);box-shadow:0 8px 35px #19213b30}
+dialog::backdrop{background:#19213b40}form{display:flex;flex-direction:column;gap:12px;padding:18px 20px}
+dialog h2{font:700 20px system-ui,sans-serif;margin:0}.field{display:flex;flex-direction:column;gap:4px;min-width:0}.field>span{font-size:12px;font-weight:600}
+.field input,.field textarea,.field select{width:100%;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.field small{font-size:11px;color:var(--muted)}.pair{display:flex;gap:10px}.pair>.field{flex:1}
+.location-row{display:flex;gap:8px}.location-row input{flex:1}
+.check-result{font-size:12px;padding:7px 9px;border-radius:6px;background:var(--code)}.check-result.error{background:var(--red-bg);color:var(--red)}
+.parents{display:flex;flex-wrap:wrap;gap:4px 14px;max-height:120px;overflow-y:auto;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:12px}
+.parents label{display:flex;gap:5px;align-items:center}.parents:empty::before{content:"No other datasets yet";color:var(--muted)}
+.checkrow{display:flex;gap:7px;align-items:center;font-size:12px}input[type=checkbox]{accent-color:var(--accent)}
+.form-error{color:var(--red);font-size:12px;margin:0}.buttons{display:flex;justify-content:flex-end;gap:8px}
+.name a{color:inherit;text-decoration:none}.name a:hover{text-decoration:underline;text-underline-offset:2px}
+#detail{display:flex;flex-direction:column;gap:14px}
+.crumb{font-size:12px;color:var(--muted)}.dhead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.dhead h2{font:700 26px/1.2 system-ui,sans-serif;margin:2px 0;letter-spacing:-.4px;overflow-wrap:anywhere}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;margin:0;font-size:12px}.facts dt{font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:650}
+.facts dd{margin:2px 0 0;overflow-wrap:anywhere}
+.chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.chain .arrow{color:var(--muted)}
+.node{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--ink);text-decoration:none}a.node:hover{border-color:#959bd4;background:var(--pale)}.node.me{border-color:var(--accent);color:var(--accent);font-weight:650}
+.chain-notes{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:12px;color:var(--muted)}.chain-notes b{font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.panels.three{grid-template-columns:repeat(3,minmax(0,1fr))}.panels.one{grid-template-columns:minmax(0,1fr)}
+.tile,.panel,.note{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.tile .label{font-size:11px;color:var(--muted)}.tile .value{font-size:24px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.3}
+.panel h3{font-size:13px;margin:0}.panel>.sub{margin-bottom:10px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:11px;color:var(--muted);margin-bottom:8px}.swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--accent)}
+.swatch.base{background:var(--muted);opacity:.5}.swatch.outline{background:none;border:1.5px solid var(--ink);opacity:.6}
+.share{display:grid;grid-template-columns:minmax(64px,30%) 1fr 92px;align-items:center;gap:8px;margin:5px 0;font-size:12px}.share>span:first-child{overflow-wrap:anywhere}
+.bars{display:flex;flex-direction:column;gap:2px}.bar{height:7px;border-radius:0 4px 4px 0;background:var(--accent);min-width:1px}.bar.base{background:var(--muted);opacity:.5}
+.share .num{text-align:right;font-variant-numeric:tabular-nums;font-size:11px;color:var(--muted)}.share .num b{color:var(--ink);font-weight:650}
+.compare{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--muted)}.compare select{max-width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:4px 8px;color:var(--ink)}
+.overview td{vertical-align:middle;font-variant-numeric:tabular-nums}.overview td.num,.overview th.num{text-align:right}
+.pick{display:flex;gap:8px;align-items:center;font-weight:650}.pick .swatch{margin:0}.pick input:disabled+.swatch{opacity:.3}
+.coverage .controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;margin-bottom:10px}.coverage .controls label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted);max-width:100%}.coverage select,.coverage input{max-width:min(260px,100%);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 8px;color:var(--ink)}.coverage input{width:80px}.coverage .note{margin-bottom:10px}.coverage .note button{margin-left:6px}.heat-datasets{font-size:12px;color:var(--muted);margin-bottom:10px}.heat-datasets summary{cursor:pointer}.heat-datasets ul{margin:6px 0 0;padding-left:18px;columns:2 18em;color:var(--ink)}.heat-datasets li span{color:var(--muted)}
+.hist svg{display:block;width:100%;height:150px}.hist text{fill:var(--muted);font-size:10px}
+.lost{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}.lost pre{margin:6px 0 0;font:inherit;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.note{color:var(--muted);font-size:12px}.note.drift{color:var(--amber);background:var(--amber-bg);border-color:#ecd3bd}.note.error{color:var(--red);background:var(--red-bg);border-color:#f0cdc6}
+/* A single strip of totals leaves the rest of the window for dataset rows. */
+.summary{display:flex;flex:none;gap:8px;margin-bottom:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:9px 0}
+.sum-tile{flex:1 1 110px;min-width:0;padding:0 14px}.sum-tile+.sum-tile{border-left:1px solid var(--line)}
+.sum-tile .label{font-size:11px;color:var(--muted)}.sum-tile .value{font-size:18px;font-weight:650;font-variant-numeric:tabular-nums;line-height:1.35;overflow-wrap:anywhere}.sum-tile .sub{overflow-wrap:anywhere}
+.source-counts{display:inline-flex;flex-wrap:wrap;gap:0 10px}.source-counts .src{white-space:nowrap}.src.classifier{color:var(--amber)}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.sum-tile.sources{flex-basis:170px}.sum-tile.sources .value{font-size:15px;line-height:1.6}
+#toggle-guide{display:flex;align-items:center;gap:7px;min-width:0;max-width:min(280px,100%)}
+#guide-label{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#toggle-guide[aria-expanded=true]{background:var(--pale);color:var(--accent);border-color:var(--accent)}
+.definitions{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:13px;overflow-wrap:anywhere}
+#close-guide{float:right;margin:-4px -6px 0 6px;font-size:20px;line-height:1;padding:4px 8px;border:0;color:var(--muted)}
+.definition h3{font-size:15px;margin:0}.definition h3 code{color:var(--muted);margin-left:4px}
+.definition+.definition{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.definition p,.meaning p{margin:4px 0 0;color:var(--muted)}
+.guide-value{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.guide-value .tag{font-weight:650;padding:2px 9px}.guide-value .n{margin-left:7px}
+.guide-value .tag,.dataset-field .tag{white-space:normal;overflow-wrap:anywhere;text-align:left}
+.guide-value strong,.meaning strong{font-weight:600;color:var(--ink);margin-right:4px}
+.dataset-field{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;margin-top:4px;font-size:12px;color:var(--muted)}
+.group-content{overflow-wrap:anywhere}
+.group-guide td{background:color-mix(in srgb,var(--sidebar-bg) 50%,var(--panel));padding:8px 12px}
+.meaning{display:flex;flex-wrap:wrap;gap:6px 24px;font-size:12px}
+.meaning p{margin:0;flex:1 1 260px;min-width:0}
+/* A dataset's page lists the fields its card describes, each with the mark of where its values came from. */
+.source-key{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0;font-size:11px;color:var(--muted)}.source-key .mark{color:var(--accent);font-weight:650}
+.axes{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:7px}
+.axis{display:flex;gap:8px;font-size:12px;min-width:0}.axis>div{min-width:0}.axis .mark{flex:0 0 16px;text-align:center;font-weight:650;color:var(--accent)}.axis .about{color:var(--muted)}
+.axis.estimate .mark,.axis.estimate .about,.source-key .estimate .mark{color:var(--amber)}
+.axis dl{display:flex;flex-wrap:wrap;gap:0 14px;margin:2px 0 0}.axis dl div{display:flex;gap:5px;min-width:0}.axis dt{color:var(--muted)}.axis dd{margin:0;overflow-wrap:anywhere}
+.tip{position:fixed;z-index:5;pointer-events:none;background:var(--ink);color:var(--panel);border-radius:6px;padding:6px 9px;font-size:11px;white-space:pre-line;max-width:260px}
+.named-splits{display:flex;flex-direction:column;gap:10px}.named-splits h3{font-size:13px;margin:0}
+.named-splits .split{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.split-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.split p{margin:0;font-size:12px;overflow-wrap:anywhere}.split p b{font-weight:600;color:var(--muted);margin-right:4px}
+.handle{font:600 12px ui-monospace,SFMono-Regular,monospace;background:var(--pale);color:var(--accent);border-radius:4px;padding:2px 7px;overflow-wrap:anywhere}
+table.parts{width:auto!important;min-width:0!important;border:0;border-radius:0;border-collapse:collapse;font-size:12px}.parts th,.parts td{padding:4px 12px 4px 0;border-top:0;background:none;vertical-align:middle}.parts th{text-transform:none;letter-spacing:0;font-size:11px}
+.parts td:first-child{font-weight:600}.parts button{font-size:11px;padding:2px 8px}.split .note{padding:8px 10px}
+@media(max-width:1100px){
+  .catalog .brand{flex-wrap:wrap;gap:4px 12px}
+  .catalog .path{max-width:100%}
+  .filterrow>input{flex-basis:160px;min-width:0}
+  #toggle-guide{max-width:180px}
+}
+@media(max-width:760px){
+  body.catalog>header:has(.site-nav){position:static}
+  .catalog .site-nav{flex:1 1 220px}
+  .filterrow>input{flex-basis:60%}
+  #toggle-guide{max-width:100%}
+  table.parts{display:table;width:auto!important}.parts thead{display:table-header-group}.parts tbody{display:table-row-group}.parts tr{display:table-row;border:0;padding:0}.parts td,.parts th{display:table-cell;padding:4px 10px 4px 0}
+  td.num{text-align:left}table{min-width:0!important;width:100%!important}colgroup{display:none}
+  .facts,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.panels,.panels.three{grid-template-columns:minmax(0,1fr)}
+  thead{display:none}table,tbody,tr,td,#rows tr.group th{display:block}tr{border-top:1px solid var(--line);padding:6px 0}tr:first-child{border-top:0}
+  td{border:0;padding:4px 12px}td[data-label]::before{content:attr(data-label);display:block;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+  .actions{justify-content:flex-start;flex-wrap:wrap}.pair{flex-direction:column}
+  .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sum-tile:nth-child(odd){border:0}
+  .definitions{margin-bottom:12px}
+  #rows tr.group,#rows tr.group-guide{padding:0}
+  .group-by{margin-left:0}
+}
+</style>
+<script src="/events.js"></script>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/workspace.css">
+<link rel="stylesheet" href="/heatmap.css">
+</head>
+<body class="catalog">
+<header>
+  <div class="brand"><h1>Loupe</h1><nav class="site-nav" data-page="catalog" aria-label="Loupe pages"></nav><script src="/nav.js"></script><select id="project" class="project hidden" aria-label="Project"></select><span class="path" id="path"></span></div>
+  <div class="tools"><button id="open-settings" type="button" aria-haspopup="dialog">Settings</button><button id="overview" type="button" title="Chart every counted dataset together">Compare all</button><button id="open-coverage" type="button" title="Count the records of several datasets by two of their fields at once">Coverage</button><button id="check-all" type="button">Check all for updates</button><button id="count-all" type="button" title="Load every dataset not yet counted at its pinned version">Count all</button><button id="add" type="button" class="primary" disabled>Add dataset</button></div>
+</header>
+<p id="status" class="statusbar hidden" role="status"></p>
+<main>
+  <div id="lost"></div>
+  <div id="list">
+  <div class="filterrow"><input id="filter" type="search" placeholder="Filter by name, location, or lineage…" title="Text to find, or field:value for a field you added to the file, as a click on that field's value writes" aria-label="Filter datasets"><span class="count" id="count"></span>
+    <label class="group-by">Group by <select id="group"><option value="">Nothing</option></select></label>
+    <button type="button" id="toggle-guide" class="hidden" aria-controls="definitions" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="1.5" y="2" width="13" height="12" rx="2"/><path d="M9.5 2v12"/></svg>
+      <span id="guide-label"></span>
+    </button>
+    <details id="filter-menu" class="menu hidden"><summary id="filter-summary">Filters</summary><div id="facets" class="menu-panel"></div></details>
+    <details id="columns" class="menu"><summary title="Show, hide, and order the table's columns">Columns</summary><div class="menu-panel" id="column-list"></div></details></div>
+  <div id="summary" class="summary hidden" role="group" aria-label="Summary of the datasets shown"></div>
+  <div id="empty" class="empty hidden"><b>No datasets yet</b>Add a Hugging Face dataset, a GitHub repository, an S3 location, or a local file to start the catalog.</div>
+  <div class="catalog-body">
+  <aside id="definitions" class="definitions hidden" aria-labelledby="guide-label">
+    <button type="button" id="close-guide" aria-label="Close field guide">×</button>
+    <div id="guide-content"></div>
+  </aside>
+  <div class="tableframe"><div id="table-scroll" class="tablewrap"><table id="table" class="hidden">
+    <colgroup id="column-widths"></colgroup><thead><tr id="head"></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div></div>
+  </div>
+  </div>
+  <section id="detail" class="hidden"></section>
+</main>
+<div id="tip" class="tip hidden" role="tooltip"></div>
+<dialog id="editor" aria-labelledby="editor-title">
+  <form id="form" method="dialog" novalidate>
+    <h2 id="editor-title">Add dataset</h2>
+    <div class="field"><span>Location</span>
+      <div class="location-row"><input name="location" required autocomplete="off" aria-label="Location" placeholder="hf://datasets/owner/name, a GitHub URL, s3://bucket/key, or a path"><button id="check-location" type="button">Check</button></div>
+      <small>A Hugging Face dataset or its URL, the URL of a GitHub repository or of a folder or file in it, an S3 object or prefix, a path relative to the catalog file, or any other URL to list as a link.</small>
+      <div id="check-result" class="check-result hidden" role="status"></div>
+    </div>
+    <label class="field"><span>Name</span><input name="name" autocomplete="off" placeholder="Blank uses the last part of the location"></label>
+    <div class="pair">
+      <label class="field"><span>Revision</span><input name="revision" autocomplete="off" placeholder="Blank pins the latest version" class="mono"></label>
+      <label class="field"><span>Split</span><input name="split" autocomplete="off" list="splits" placeholder="All splits"><datalist id="splits"></datalist></label>
+    </div>
+    <label class="field"><span>Description</span><textarea name="description" rows="2"></textarea></label>
+    <div class="field"><span>Parents</span><div class="parents" id="parents"></div></div>
+    <label class="field"><span>Transform</span><input name="transform" autocomplete="off" placeholder="How this dataset was made from its parents"></label>
+    <div class="pair">
+      <label class="field"><span>Built in</span><input name="produced_by" autocomplete="off" placeholder="Experiment, ticket, or script that built this file"></label>
+      <label class="field"><span>Used by</span><input name="used_by" autocomplete="off" placeholder="Comma-separated"></label>
+    </div>
+    <label class="checkrow"><input name="pin" type="checkbox" checked>Check the location and record its version and size</label>
+    <label class="checkrow"><input name="count" type="checkbox" checked>Count its examples after saving, which loads the whole dataset</label>
+    <p id="form-error" class="form-error hidden" role="alert"></p>
+    <div class="buttons"><button type="button" id="cancel">Cancel</button><button type="submit" class="primary" id="save">Save</button></div>
+  </form>
+</dialog>
+<script type="module" src="/catalog.mjs"></script>
+</body>
+</html>
+

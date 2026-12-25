@@ -1,0 +1,40 @@
+{
+  "title": "Example agent evaluations",
+  "review_labels": ["passed", "failed", "needs review"],
+  "records": [
+    {
+      "id": "addition",
+      "title": "Check a calculation",
+      "split": "validation",
+      "label": "passed",
+      "messages": [
+        {"role": "user", "content": "What is 19 + 23?"},
+        {"role": "assistant", "content": null, "tool_calls": [
+          {"id": "calc-1", "type": "function", "function": {"name": "calculator", "arguments": "{\"expression\":\"19 + 23\"}"}}
+        ]},
+        {"role": "tool", "tool_call_id": "calc-1", "content": "42"},
+        {"role": "assistant", "content": "19 + 23 = 42."}
+      ]
+    },
+    {
+      "id": "capital",
+      "title": "Check a factual answer",
+      "split": "test",
+      "label": "failed",
+      "messages": [
+        {"role": "user", "content": "What is the capital of Australia?"},
+        {"role": "assistant", "content": "Sydney."}
+      ]
+    },
+    {
+      "id": "summary",
+      "title": "Review an unlabeled response",
+      "split": "test",
+      "messages": [
+        {"role": "user", "content": "Summarize: A local dataset reader can help people inspect model outputs."},
+        {"role": "assistant", "content": "Local tools help people review model outputs."}
+      ],
+      "metadata": {"note": "Synthetic example; no supplied label."}
+    }
+  ]
+}

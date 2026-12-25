@@ -1,0 +1,15 @@
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "es2024",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2024", "dom", "dom.iterable"],
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["web/*.mjs", "web/*.js", "web/*.d.ts"],
+  "exclude": ["node_modules", "playwright.config.mjs", "eslint.config.mjs", "web/render_export.mjs"]
+}

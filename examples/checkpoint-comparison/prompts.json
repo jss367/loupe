@@ -1,0 +1,20 @@
+{
+  "title": "Answer with units",
+  "best": 0,
+  "candidates": [
+    {
+      "id": 0,
+      "parents": [],
+      "text": "Answer the question.",
+      "score": 0.8
+    },
+    {
+      "id": 1,
+      "parents": [
+        0
+      ],
+      "text": "Answer the question and include units.",
+      "score": 0.75
+    }
+  ]
+}

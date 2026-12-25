@@ -1,0 +1,45 @@
+/* The coverage heatmap that heatmap.mjs draws, on the Breakdown page and the catalog's Compare all page.
+   The color scale is one blue hue in five steps, lightest for the fewest records. Dark mode has its own steps,
+   darkest for the fewest, so the scale still starts near the surface. Each step names the text color that
+   reads on it. Cells without records are hatched, and cells for records without a value are gray. */
+.heatmap-box{
+  --heat-1:light-dark(#cce3fd,#11386f);--heat-2:light-dark(#84b9f3,#1757ac);--heat-3:light-dark(#338ced,#257de0);
+  --heat-4:light-dark(#1b64be,#6aabf1);--heat-5:light-dark(#0e3d7e,#b6d5f8);
+  --heat-ink-1:light-dark(#19213b,#f2f4ff);--heat-ink-2:light-dark(#19213b,#f2f4ff);--heat-ink-3:light-dark(#19213b,#101526);
+  --heat-ink-4:light-dark(#ffffff,#101526);--heat-ink-5:light-dark(#ffffff,#101526);
+  --heat-none:light-dark(#e4e7ee,#2c3447);--heat-hatch:light-dark(#d3d9e6,#3a4560);
+  min-width:0;font-size:12px}
+.heatmap-box .heat-1{background:var(--heat-1);color:var(--heat-ink-1)}.heatmap-box .heat-2{background:var(--heat-2);color:var(--heat-ink-2)}
+.heatmap-box .heat-3{background:var(--heat-3);color:var(--heat-ink-3)}.heatmap-box .heat-4{background:var(--heat-4);color:var(--heat-ink-4)}
+.heatmap-box .heat-5{background:var(--heat-5);color:var(--heat-ink-5)}
+.heat-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;color:var(--muted);margin-bottom:10px}
+.heat-scale,.heat-keys{display:inline-flex;align-items:center;gap:3px;flex-wrap:wrap}.heat-keys{gap:4px 6px}
+.heat-scale i,.heat-legend .heat-key{display:inline-block;width:14px;height:12px;border-radius:2px}.heat-note{margin-left:2px}
+.heat-legend .heat-key.hatched{background:repeating-linear-gradient(135deg,transparent 0 3px,var(--heat-hatch) 3px 4px);box-shadow:inset 0 0 0 1px var(--heat-hatch)}
+.heat-legend .heat-key.gray{background:var(--heat-none);margin-left:8px}
+.heat-legend .heat-key.ring{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink);margin-right:6px;vertical-align:0}
+.heat-thin summary{cursor:pointer}.heat-thin.none summary{cursor:default;list-style:none}.heat-thin.none summary::-webkit-details-marker{display:none}
+.heat-thin ul{margin:6px 0 0;padding-left:18px;columns:2 16em;color:var(--ink)}
+/* The table scrolls sideways inside its own box, so a wide grid never widens the page. */
+.heat-scroll{overflow-x:auto;max-width:100%;padding-bottom:4px}.heat-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table.heatmap{border-collapse:separate;border-spacing:2px;font-variant-numeric:tabular-nums;width:auto;background:none;border:0;border-radius:0;overflow:visible}
+table.heatmap th,table.heatmap td{border:0;padding:0;vertical-align:middle;white-space:nowrap;overflow-wrap:normal;font-weight:400;text-transform:none;letter-spacing:0;font-size:12px;background:none}
+table.heatmap th.corner{position:sticky;left:0;z-index:2;background:var(--panel);vertical-align:bottom;text-align:left;padding:0 8px 4px 0;color:var(--muted)}
+.corner span{display:block;white-space:nowrap}.corner .corner-rows{font-weight:650;color:var(--ink)}
+/* Column names run upward, so many columns fit and long names stay whole up to their limit. */
+table.heatmap th.col{vertical-align:bottom;text-align:left;padding:0 0 4px;color:var(--muted)}
+table.heatmap th.col span{display:inline-block;writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;max-height:11em;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+table.heatmap th.col.total span,table.heatmap th.no-value,table.heatmap th.col.no-value span{color:var(--muted);font-style:italic}
+/* Row names stay in view while the grid scrolls sideways. */
+table.heatmap th.row{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;padding:0 10px 0 0;max-width:15em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+table.heatmap td.cell{position:relative;min-width:42px;height:28px;border-radius:3px;text-align:center}
+table.heatmap td.total{padding:0 4px 0 8px;text-align:right;color:var(--muted)}
+td.cell .mark{display:flex;align-items:center;justify-content:center;min-height:28px;padding:0 6px;color:inherit;text-decoration:none;border-radius:3px}
+td.cell a.mark:hover,td.cell .mark:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+td.cell.kind-empty{background:repeating-linear-gradient(135deg,transparent 0 4px,var(--heat-hatch) 4px 5px)}
+td.cell.kind-none{background:var(--heat-none);color:var(--muted)}
+/* A thin cell has a ring in its corner. */
+td.cell.thin::after{content:"";position:absolute;top:3px;right:3px;width:5px;height:5px;border-radius:50%;border:1.5px solid currentColor;pointer-events:none}
+/* A page that stacks its tables' cells at narrow widths still draws this one as a grid. */
+table.heatmap{display:table;width:auto!important;min-width:0!important}table.heatmap thead{display:table-header-group}
+table.heatmap tbody{display:table-row-group}table.heatmap tr{display:table-row;border:0;padding:0}table.heatmap th,table.heatmap td{display:table-cell}

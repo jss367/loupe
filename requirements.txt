@@ -1,0 +1,6 @@
+pandas>=2.0,<4
+pyarrow>=14,<24
+regex>=2024
+pyyaml>=6,<7
+tiktoken>=0.7,<1
+inspect-ai>=0.3.290,<0.4

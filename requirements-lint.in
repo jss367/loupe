@@ -1,0 +1,6 @@
+ruff==0.17.4
+mypy==2.4.1
+# Type stubs for the runtime dependencies mypy reads; see mypy.ini.
+pandas-stubs==3.1.0.261029
+types-PyYAML==6.0.12.20261122
+types-regex==2026.11.19.20261122

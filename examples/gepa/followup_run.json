@@ -1,0 +1,18 @@
+{
+  "id": "followup",
+  "group": "Example",
+  "title": "Follow-up run on new examples",
+  "description": "Starts from the first run's prompt #3. Candidates and scores come from GEPAResult.to_dict().",
+  "metric": "Validation score",
+  "gepa_result": "followup_gepa_result.json",
+  "seeded_from": {
+    "run": "seed-run",
+    "candidate": 3
+  },
+  "outcome": "held-out score 0.70 \u2192 0.76",
+  "candidate_metrics": {
+    "2": {
+      "held-out score": 0.76
+    }
+  }
+}

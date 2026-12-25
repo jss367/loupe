@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loupe · Outcome comparison</title><link rel="stylesheet" href="/workspace.css"><script src="/theme.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+header{padding:10px 18px;display:flex;align-items:center;flex-wrap:wrap;gap:16px;border-bottom:1px solid var(--line)}
+header strong{font-size:22px}main{max-width:1050px;margin:36px auto;padding:0 20px 60px}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.15;max-width:32ch;margin-bottom:14px}
+.finding{max-width:78ch;font-size:18px}p,small{color:var(--muted)}.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:var(--panel)}th,td{border-bottom:1px solid var(--line);padding:10px 12px;text-align:left}
+tr th:first-child{position:sticky;left:0;background:var(--panel);max-width:40vw;overflow-wrap:anywhere}thead th{color:var(--muted);font-size:13px}a{color:var(--accent);text-underline-offset:3px}
+td a{display:block;width:fit-content}progress{display:block;accent-color:var(--accent);width:80px;height:8px}small{display:block}
+ul{padding:0}li{list-style:none;display:flex;gap:16px;border-bottom:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+li span{min-width:6em}section{scroll-margin:16px}
+</style></head><body><header><strong>Loupe</strong><nav class="site-nav" data-page="experiment" aria-label="Loupe pages"></nav><script src="/nav.js"></script></header>
+<main><h1>$question</h1>$finding<p>$count attempts across $groups groups. Each denominator includes every attempt in its group. Select a count to inspect its evidence.$note</p>
+<div class="scroll" tabindex="0" aria-label="Outcome comparison"><table><thead><tr><th scope="col">$group_label</th>$header</tr></thead><tbody>$rows</tbody></table></div>$detail</main></body></html>

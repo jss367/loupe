@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Loupe · Survey explorer</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          14px/1.55 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel);
+        padding: 8px 10px;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:hover {
+        background: var(--pale);
+        border-color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      input:focus,
+      select:focus,
+      textarea:focus,
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      header {
+        padding: 8px 18px;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+      }
+      .eyebrow {
+        text-transform: uppercase;
+        font-size: 10px;
+        letter-spacing: 1.8px;
+        font-weight: 700;
+        color: var(--accent);
+      }
+      h1 {
+        font:
+          700 22px/1.2 system-ui,sans-serif;
+        margin: 4px 0;
+      }
+      header p {
+        color: var(--muted);
+        margin: 4px 0;
+        font-size: 12px;
+      }
+      .header-actions {
+        display: flex;
+        gap: 7px;
+        flex-wrap: wrap;
+      }
+      .layout {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+      aside {
+        border-right: 1px solid var(--line);
+        overflow-y: auto;
+        padding: 14px;
+        background: var(--sidebar-bg);
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+        margin: 0 0 6px;
+      }
+      .control {
+        margin: 0 0 12px;
+      }
+      aside input:not([type="checkbox"]),
+      aside select {
+        width: 100%;
+        min-width: 0;
+      }
+      aside h2 {
+        font:
+          700 20px system-ui,sans-serif;
+        margin: 23px 0 12px;
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .check {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        font-weight: 400;
+        font-size: 12px;
+      }
+      .filter {
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        padding: 10px;
+        margin: 10px 0;
+        background: var(--panel);
+      }
+      .filter .pair {
+        grid-template-columns: 1fr 32px;
+        margin-top: 7px;
+      }
+      .filter input,
+      .filter select {
+        font-size: 12px;
+        margin-top: 5px;
+      }
+      .filter button {
+        padding: 5px;
+      }
+      .hint {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      #question-picker {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        background: var(--panel);
+      }
+      #question-summary {
+        padding: 8px 10px;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      #question-summary:focus-visible {
+        outline: 2px solid var(--accent);
+      }
+      #question-options {
+        max-height: 320px;
+        overflow-y: auto;
+        border-top: 1px solid var(--line);
+        padding: 6px;
+      }
+      #question-options .check {
+        align-items: flex-start;
+        padding: 7px 4px;
+        margin: 0;
+        overflow-wrap: anywhere;
+        cursor: pointer;
+      }
+      #question-options input {
+        flex-shrink: 0;
+        margin-top: 3px;
+      }
+      .main {
+        min-width: 0;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      .context {
+        padding: 8px 18px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel);
+      }
+      #description {
+        max-width: 1100px;
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 12px;
+      }
+      .stats {
+        display: flex;
+        gap: 8px 20px;
+        flex-wrap: wrap;
+      }
+      .stat strong {
+        font: 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        margin-right: 5px;
+        font-weight: 650;
+      }
+      .stat span {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .workspace {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(245px, 34%) minmax(0, 1fr);
+      }
+      .results {
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        border-right: 1px solid var(--line);
+      }
+      .results-head {
+        font-size: 11px;
+        padding: 12px 15px;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        color: var(--muted);
+      }
+      #records {
+        overflow-y: auto;
+        flex: 1;
+        min-height: 0;
+        padding: 10px;
+      }
+      .record {
+        display: block;
+        width: 100%;
+        text-align: left;
+        border: 1px solid transparent;
+        background: transparent;
+        padding: 13px;
+        margin-bottom: 6px;
+      }
+      .record.active {
+        background: var(--panel);
+        border-color: #a3a3f4;
+      }
+      .record .question {
+        font-size: 10px;
+        line-height: 1.4;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
+      .preview {
+        font-size: 13px;
+        display: -webkit-box;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        white-space: pre-wrap;
+      }
+      .record small {
+        display: block;
+        font-size: 10px;
+        color: var(--muted);
+        margin-top: 9px;
+      }
+      .pagination {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px;
+        border-top: 1px solid var(--line);
+        font-size: 11px;
+      }
+      .pagination button {
+        padding: 5px 10px;
+      }
+      article {
+        padding: 24px 28px;
+        overflow-y: auto;
+        min-width: 0;
+        background: var(--bg);
+      }
+      article h2 {
+        font:
+          700 24px/1.4 system-ui,sans-serif;
+        margin: 13px 0;
+      }
+      article h3 {
+        font-size: 12px;
+        margin: 22px 0 8px;
+      }
+      .answer {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 15px;
+        line-height: 1.85;
+        background: var(--panel);
+        padding: 14px;
+        border: 1px solid var(--line);
+        border-left: 3px solid var(--accent);
+        border-radius: 6px;
+        margin: 20px 0;
+      }
+      mark {
+        background: light-dark(#f8e5ab, #655024);
+        color: inherit;
+      }
+      .toolbar {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .toolbar button {
+        font-size: 11px;
+      }
+      .toolbar .selected {
+        background: var(--pale);
+        border-color: var(--accent);
+      }
+      .context-question {
+        font-size: 12px;
+        color: var(--muted);
+        border-left: 2px solid var(--line);
+        padding-left: 12px;
+      }
+      .annotation {
+        border-top: 1px solid var(--line);
+        margin-top: 25px;
+        padding-top: 18px;
+      }
+      .annotation input,
+      .annotation textarea {
+        width: 100%;
+        margin: 0 0 12px;
+      }
+      .annotation textarea {
+        min-height: 90px;
+        resize: vertical;
+      }
+      .structured {
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 12px;
+        margin: 10px 0;
+        background: var(--panel);
+      }
+      .structured summary {
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .structured .answer {
+        font-size: 13px;
+        margin: 10px 0 0;
+        padding: 10px;
+      }
+      .empty {
+        padding: 35px 15px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+      .error {
+        color: light-dark(#a02d28, #ffa5a0);
+        background: light-dark(#fff0e8, #3b262e);
+        padding: 10px 24px;
+        font-size: 12px;
+      }
+      #error:empty {
+        display: none;
+      }
+      .source {
+        font-size: 10px;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+      }
+      .badge {
+        font-size: 10px;
+        padding: 3px 7px;
+        border-radius: 4px;
+        background: var(--pale);
+        margin-right: 5px;
+      }
+      .hidden {
+        display: none !important;
+      }
+      .save-row {
+        display: flex;
+        gap: 6px;
+      }
+      .save-row input {
+        min-width: 0;
+        flex: 1;
+      }
+      .save-row button {
+        flex-shrink: 0;
+      }
+      #cohort-list {
+        margin-top: 8px;
+      }
+      .reset {
+        padding: 4px 7px;
+        font-size: 11px;
+      }
+      .section-title {
+        margin: 25px 0 12px !important;
+        font:
+          700 21px system-ui,sans-serif !important;
+      }
+      .question-count {
+        font-size: 11px;
+        color: var(--muted);
+      }
+      @media (max-width: 1100px) {
+        .layout {
+          grid-template-columns: 270px minmax(0, 1fr);
+        }
+        .workspace {
+          grid-template-columns: 230px minmax(0, 1fr);
+        }
+        article {
+          padding: 14px;
+        }
+        .stats {
+          gap: 18px;
+        }
+      }
+      @media (max-width: 800px) {
+        body {
+          height: auto;
+        }
+        header {
+          align-items: flex-start;
+        }
+        .layout {
+          display: block;
+        }
+        aside {
+          max-height: 420px;
+          border-bottom: 1px solid var(--line);
+        }
+        .main {
+          min-height: 800px;
+        }
+        .workspace {
+          grid-template-columns: 230px minmax(0, 1fr);
+          min-height: 650px;
+        }
+        .results,
+        article {
+          max-height: 850px;
+        }
+      }
+      @media (max-width: 560px) {
+        header {
+          padding: 16px;
+          display: block;
+        }
+        .header-actions {
+          margin-top: 12px;
+        }
+        .workspace {
+          display: block;
+        }
+        .results {
+          height: 350px;
+          border-bottom: 1px solid var(--line);
+        }
+        article {
+          min-height: 450px;
+          max-height: none;
+        }
+        .context {
+          padding: 16px;
+        }
+      }
+      /* Static explanations stay available without displacing responses. */
+      header {
+        flex-shrink: 0;
+      }
+      header > div:first-child {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+      }
+      header h1 {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .brand {
+        font: 700 22px system-ui,sans-serif;
+        color: var(--accent);
+      }
+      .header-tools,.dataset-info {
+        position: relative;
+        font-size: 12px;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+      .header-tools > summary,.dataset-info > summary,.saved-subsets > summary,.filter-help > summary {
+        cursor: pointer;
+      }
+      .header-actions,.info-panel {
+        position: absolute;
+        top: calc(100% + 10px);
+        padding: 12px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        box-shadow: 0 8px 30px #19213b20;
+        z-index: 10;
+        max-height: 60dvh;
+        overflow-y: auto;
+      }
+      .header-actions {
+        right: 0;
+        width: 230px;
+      }
+      .header-actions button {
+        width: 100%;
+        font-size: 12px;
+        text-align: left;
+      }
+      .info-panel {
+        left: 0;
+        width: min(560px,calc(100vw - 320px));
+        color: var(--ink);
+      }
+      #description {
+        margin: 0;
+      }
+      .context {
+        display: flex;
+        align-items: center;
+        gap: 10px 24px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+      .stats {
+        gap: 6px 20px;
+      }
+      .stat {
+        white-space: nowrap;
+      }
+      .stat strong {
+        font: 650 14px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .saved-subsets,.filter-help {
+        font-size: 12px;
+        color: var(--accent);
+        margin: 16px 0;
+      }
+      .saved-subsets .save-row {
+        margin-top: 10px;
+      }
+      article {
+        padding: 16px 22px;
+      }
+      @media (max-width: 1100px) {
+        .stats {
+          gap: 4px 14px;
+        }
+        .stat span {
+          font-size: 10px;
+        }
+      }
+      @media (max-width: 800px) {
+        header {
+          align-items: center;
+        }
+        .context {
+          padding: 8px 14px;
+        }
+        .info-panel {
+          width: min(560px,calc(100vw - 28px));
+        }
+      }
+      @media (max-width: 560px) {
+        header {
+          padding: 8px 14px;
+          display: flex;
+          gap: 10px;
+        }
+        header > div:first-child {
+          display: block;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        header h1 {
+          font-size: 18px;
+        }
+        .header-actions {
+          margin-top: 0;
+        }
+        .header-tools {
+          font-size: 11px;
+        }
+        .context {
+          gap: 6px 16px;
+        }
+        .stats {
+          gap: 4px 12px;
+        }
+        .stat {
+          white-space: normal;
+        }
+      }
+    </style>
+    <script src="/events.js"></script>
+    <script src="/theme.js"></script>
+    <link rel="stylesheet" href="/workspace.css">
+  </head>
+  <body class="survey">
+    <header>
+      <div>
+        <span class="brand">Loupe</span>
+        <h1 id="title">Survey explorer</h1>
+      </div>
+      <button id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+      <details class="header-tools">
+        <summary>Export &amp; backups</summary>
+        <div class="header-actions">
+        <button id="export-data">Export results CSV</button
+        ><button id="export-notes">Back up tags &amp; notes</button
+        ><button id="import-notes">Restore tags &amp; notes</button
+        ><input
+          type="file"
+          accept="application/json,.json"
+          id="notes-file"
+          hidden
+        />
+        </div>
+      </details>
+    </header>
+    <div id="error" role="alert"></div>
+    <div class="layout">
+      <aside aria-label="Search and filter responses">
+        <div class="control">
+          <label for="search">Search free responses</label
+          ><input
+            id="search"
+            type="search"
+            placeholder="Find a word or phrase…"
+          />
+        </div>
+        <div class="control">
+          <label id="question-label">Free-response questions</label>
+          <details id="question-picker">
+            <summary id="question-summary" aria-labelledby="question-label question-summary-text" aria-describedby="question-hint">
+              <span id="question-summary-text">All free-response questions</span>
+            </summary>
+            <div id="question-options">
+              <p class="hint" id="question-hint">Select any combination. Leave all unchecked to include every question.</p>
+              <button id="all-questions" type="button">All free-response questions</button>
+              <div id="question" role="group" aria-labelledby="question-label"></div>
+            </div>
+          </details>
+        </div>
+        <div class="pair">
+          <div class="control">
+            <label for="sample">Respondent set</label
+            ><select id="sample">
+              <option value="retained">Retained rows</option>
+              <option value="all">All raw rows</option>
+              <option value="excluded">Rows outside retained set</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="completion">Completion</label
+            ><select id="completion">
+              <option value="any">Any status</option>
+              <option value="finished">Finished</option>
+              <option value="incomplete">Incomplete</option>
+            </select>
+          </div>
+        </div>
+        <label class="check"
+          ><input id="bookmarked" type="checkbox" /> Bookmarked responses
+          only</label
+        >
+        <div class="control" style="margin-top: 12px">
+          <label for="tag-filter">Tag contains</label
+          ><input id="tag-filter" placeholder="e.g. interpretation" />
+        </div>
+        <h2>Structured answers</h2>
+        <div id="filters"></div>
+        <button id="add-filter">+ Add condition</button>
+        <details class="saved-subsets">
+          <summary>Saved subsets</summary>
+        <div class="save-row">
+          <input
+            id="cohort-name"
+            aria-label="Name of saved subset"
+            placeholder="Name this subset"
+          /><button id="save-cohort">Save</button>
+        </div>
+        <select id="cohort-list" aria-label="Load a saved subset">
+          <option value="">Load a saved subset…</option></select
+        ><button id="delete-cohort" class="reset" style="margin-top: 8px">
+          Delete selected subset
+        </button>
+        <p class="hint">
+          Bookmarks, tags, notes, and subsets stay in this browser. Back them up
+          before clearing browser data.
+        </p>
+        </details>
+        <details class="filter-help">
+          <summary>Filter help</summary>
+          <p class="hint">Combine conditions on original entries. Missing or nonnumeric answers do not pass numeric conditions.</p>
+        </details>
+        <button id="reset">Reset filters</button>
+      </aside>
+      <main class="main">
+        <div class="context">
+          <details class="dataset-info">
+            <summary>About this dataset</summary>
+            <div class="info-panel"><p id="description"></p></div>
+          </details>
+          <div class="stats" aria-live="polite">
+            <div class="stat">
+              <strong id="cohort-count">—</strong
+              ><span>Rows in structured subset</span>
+            </div>
+            <div class="stat">
+              <strong id="text-count">—</strong
+              ><span>With selected free responses</span>
+            </div>
+            <div class="stat">
+              <strong id="people-count">—</strong><span>Matching authors</span>
+            </div>
+            <div class="stat">
+              <strong id="response-count">—</strong
+              ><span>Matching responses</span>
+            </div>
+          </div>
+        </div>
+        <div class="workspace">
+          <section class="results" aria-label="Matching responses">
+            <div class="results-head">
+              <span id="result-status">Loading collection…</span
+              ><button id="shuffle" class="reset">Shuffle</button>
+            </div>
+            <div id="records"></div>
+            <div class="pagination">
+              <button id="prev-page" aria-label="Previous results page">
+                ←</button
+              ><span id="pages"></span
+              ><button id="next-page" aria-label="Next results page">→</button>
+            </div>
+          </section>
+          <article id="detail" aria-label="Response details">
+            <div class="empty">
+              Choose a response to read its explanation and structured answers.
+            </div>
+          </article>
+        </div>
+      </main>
+    </div>
+    <script type="module" src="/survey.mjs"></script>
+  </body>
+</html>

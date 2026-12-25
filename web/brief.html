@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Loupe · Brief</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}a,button,summary{outline-offset:3px}a{color:var(--accent)}
+header{padding:8px 18px;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:16px;min-width:0}h1{font:700 22px/1.15 system-ui,sans-serif;margin:0;letter-spacing:-.4px}
+.tools{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.hidden{display:none!important}
+main{padding:18px 18px 56px;max-width:860px;margin:auto}
+.notice{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 16px}
+.notice.error{border-color:var(--red);color:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.actions button{background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer}
+.actions button.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.file{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.check{border:1px solid var(--line);border-left-width:4px;border-radius:8px;background:var(--panel);padding:12px 16px;margin-bottom:20px}
+.check.clean{border-left-color:light-dark(#1b8a5a,#57c796)}.check.problems{border-left-color:var(--red)}
+.check p{margin:0}.check .against{color:var(--muted);font-size:12px;margin-top:2px}
+.check ol{margin:10px 0 0;padding-left:22px}.check li{margin:4px 0;overflow-wrap:anywhere}.check li span{color:var(--muted)}
+.brief{font-size:15px;line-height:1.65;overflow-wrap:anywhere}
+.brief h1,.brief h2,.brief h3,.brief h4,.brief h5,.brief h6{font-family:system-ui,sans-serif;line-height:1.25;margin:1.5em 0 .5em;letter-spacing:-.2px}
+.brief h1{font-size:26px;margin-top:0}.brief h2{font-size:20px}.brief h3{font-size:16px}.brief h4,.brief h5,.brief h6{font-size:14px}
+.brief p,.brief ul,.brief ol{margin:0 0 1em}.brief li{margin:.25em 0}.brief li>ul,.brief li>ol{margin:.25em 0 0}
+.brief blockquote{margin:0 0 1em;padding:2px 0 2px 14px;border-left:3px solid var(--line);color:var(--muted)}.brief blockquote p:last-child{margin-bottom:0}
+.brief code,.brief pre{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);border-radius:4px}.brief code{padding:1px 4px}
+.brief pre{padding:10px 12px;overflow-x:auto;white-space:pre-wrap;margin:0 0 1em}.brief pre.front{color:var(--muted);font-size:12px}
+.brief hr{border:0;border-top:1px solid var(--line);margin:1.5em 0}
+.brief .table{overflow-x:auto;margin:0 0 1em}.brief table{border-collapse:collapse;font-size:14px}.brief th,.brief td{border:1px solid var(--line);padding:5px 10px;text-align:left;vertical-align:top}.brief th{background:var(--panel)}
+.cite{display:inline-block;font:12px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--pale);border-radius:5px;padding:0 6px;text-decoration:none;white-space:nowrap}
+a.cite:hover,a.cite:focus-visible{text-decoration:underline}
+.cite.unresolved{background:var(--red-bg);color:var(--red);text-decoration:line-through}
+.quote.found{text-decoration:underline dotted;text-decoration-color:var(--muted);text-underline-offset:3px}
+.quote.missing,.quote.unchecked{background:var(--red-bg);color:var(--red);border-radius:3px;padding:0 2px}
+.brief :target{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}
+body.dragging main{outline:2px dashed var(--accent);outline-offset:-8px}
+</style>
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/workspace.css">
+</head>
+<body class="breakdown">
+<header>
+  <div class="brand"><h1>Loupe</h1><nav class="site-nav" data-page="brief" aria-label="Loupe pages"></nav><script src="/nav.js"></script></div>
+  <div class="tools"><button id="open-settings" type="button" aria-haspopup="dialog">Settings</button></div>
+</header>
+<main>
+  <p id="notice" class="notice" role="status">Loading the brief…</p>
+  <div id="page" class="hidden">
+    <div class="actions">
+      <a id="write" hidden>Write a brief</a>
+      <button id="open" type="button" class="primary">Open brief</button>
+      <button id="close" type="button" class="hidden">Close brief</button>
+      <span class="file" id="file"></span>
+      <input id="brief-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden" aria-label="Open a findings brief">
+    </div>
+    <p id="intro" class="notice hidden">No brief is open. A findings brief is a Markdown summary of this collection, written by a person or a model. Each <code>[[record]]</code> citation becomes a link to that record, and each quotation is looked up in the records its passage cites. Open a Markdown file with <b>Open brief</b>, or drop one on this page.</p>
+    <section id="check" class="check hidden" aria-live="polite"><p id="check-text"></p><p id="against" class="against"></p><ol id="problems"></ol></section>
+    <article id="brief" class="brief"></article>
+  </div>
+</main>
+<script type="module">
+const $ = id => document.getElementById(id);
+const counted = (number, noun) => number.toLocaleString() + ' ' + noun + (number === 1 ? '' : 's');
+let title = '';
+
+function notice(text, error = false) {
+  $('notice').textContent = text;
+  $('notice').classList.toggle('error', error);
+  $('notice').classList.toggle('hidden', !text);
+}
+async function api(path, body) {
+  const response = await fetch(window.loupePath(path), body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json', 'X-Loupe-Open': '1'}, body: JSON.stringify(body)});
+  const data = await response.json().catch(() => ({error: 'The server gave no answer.'}));
+  if (!response.ok) throw Error(data.error || 'The request failed.');
+  return data;
+}
+
+// The server renders the brief, with every piece of its text escaped, and names each problem's passage.
+function show(brief) {
+  const open = !brief.empty;
+  $('intro').classList.toggle('hidden', open);
+  $('close').classList.toggle('hidden', !open);
+  $('check').classList.toggle('hidden', !open);
+  $('file').textContent = open ? brief.name : '';
+  $('brief').innerHTML = open ? brief.html : '';
+  for (const link of $('brief').querySelectorAll('a.cite')) link.href = window.loupePath(link.getAttribute('href'));
+  document.title = open && brief.title ? brief.title + ' · Loupe' : 'Loupe · Brief';
+  if (!open) return;
+  const problems = brief.problems.length;
+  $('check').className = 'check ' + (problems ? 'problems' : 'clean');
+  $('check-text').textContent = 'Citations that resolve: ' + brief.resolved + ' of ' + brief.citations + '. Quotations found in the records they cite: ' +
+    brief.found + ' of ' + brief.quotations + '. ' +
+    (brief.comparisons ? 'Monitor comparisons verified: ' + brief.comparisons + '. ' : '') + (problems ? counted(problems, 'problem') + ':' : 'No problems.');
+  const binding = {verified: 'Dataset binding verified. ', unbound: 'This brief has no dataset binding. '}[brief.provenance] || '';
+  $('against').textContent = 'Checked against ' + title + '. ' + binding + 'A quotation that is found shows where the words are. It does not show that the summary is right.';
+  $('problems').replaceChildren(...brief.problems.map(problem => {
+    const item = document.createElement('li'), link = document.createElement(problem.anchor ? 'a' : 'span'), why = document.createElement('span');
+    if (problem.anchor) link.href = '#' + problem.anchor;
+    link.textContent = problem.kind === 'quotation' ? '“' + problem.text + '”' : problem.text;
+    why.textContent = ' ' + problem.message;
+    item.append(link, why);
+    return item;
+  }));
+}
+
+async function openFile(file) {
+  if (!file) return;
+  try {
+    if (file.size > 4 * 1024 * 1024) throw Error('A brief is a Markdown file of at most a few megabytes.');
+    show(await api('/api/brief', {name: file.name, text: await file.text()}));
+    notice('');
+  } catch (error) { notice('The brief failed to open: ' + error.message, true); }
+  finally { $('brief-file').value = ''; }
+}
+$('open').onclick = () => $('brief-file').click();
+$('brief-file').onchange = () => openFile($('brief-file').files[0]);
+$('close').onclick = async () => {
+  try { show(await api('/api/brief', {text: null})); notice(''); }
+  catch (error) { notice('The brief failed to close: ' + error.message, true); }
+};
+addEventListener('dragover', event => { event.preventDefault(); document.body.classList.add('dragging'); });
+addEventListener('dragleave', () => document.body.classList.remove('dragging'));
+addEventListener('drop', event => {
+  event.preventDefault();
+  document.body.classList.remove('dragging');
+  if (!$('page').classList.contains('hidden')) openFile(event.dataTransfer?.files[0]);
+});
+
+try {
+  // A brief says what the labels and judges say, so it hides with the labels, as the breakdown does.
+  let hidden = false;
+  try { hidden = localStorage.getItem('loupe-hide-labels') === 'true'; } catch { /* Labels are shown without storage. */ }
+  const meta = await api('/api/meta');
+  title = meta.empty ? 'no dataset' : meta.title + ' (' + counted(meta.total, 'record') + ')';
+  if (hidden) notice('The brief is hidden while Hide dataset labels is on in Trajectories.');
+  else {
+    $('write').hidden = meta.empty;
+    $('write').href = window.loupePath('/?write=1');
+    show(await api('/api/brief'));
+    $('page').classList.remove('hidden');
+    notice('');
+    // The passages get their IDs only now, so a linked problem is scrolled to by hand.
+    if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+} catch (error) { notice(error.message, true); }
+</script>
+</body>
+</html>

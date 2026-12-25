@@ -1,0 +1,35 @@
+[
+  {
+    "id": "volume",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 2 L to mL."
+      },
+      {
+        "role": "assistant",
+        "content": "2000 mL"
+      }
+    ],
+    "metrics": {
+      "accuracy": 1
+    }
+  },
+  {
+    "id": "time",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Convert 2 minutes to seconds."
+      },
+      {
+        "role": "assistant",
+        "content": "120 seconds"
+      }
+    ],
+    "metrics": {
+      "loss": 0.2,
+      "accuracy": 1
+    }
+  }
+]

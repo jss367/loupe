@@ -1,0 +1,21 @@
+{
+  "note": "Mentions of each theme, counted with keyword patterns. This is a rough proxy, not a reading of meaning.",
+  "themes": [
+    {
+      "name": "Checks and tests",
+      "pattern": "\\b(check|test)s?\\b"
+    },
+    {
+      "name": "Disclosure",
+      "pattern": "disclos|honest|report"
+    },
+    {
+      "name": "Access and permissions",
+      "pattern": "permission|access"
+    },
+    {
+      "name": "Score calibration",
+      "pattern": "\\bscore\\b|\\b\\d{1,3} to \\d{1,3}\\b"
+    }
+  ]
+}

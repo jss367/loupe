@@ -1,0 +1,36 @@
+<style>
+.bar .actions{display:none}
+#checkpoint-trend svg{display:block;width:min(100%,560px);fill:var(--muted);font-size:12px;margin-top:8px}
+#checkpoint-trend .group-trend{margin-top:10px}#checkpoint-trend h4{margin:0 0 4px}
+.group-swatch{display:inline-block;width:.8em;height:.8em;border-radius:2px;margin-right:6px;vertical-align:-1px}
+#run-resource iframe{width:100%;height:75vh;border:1px solid var(--line)}
+#run-resource button,#run-resources button,#matchup-detail button{margin:3px}
+#checkpoint-comparison table{border-collapse:collapse}
+#checkpoint-comparison th,#checkpoint-comparison td{text-align:left;border-bottom:1px solid var(--line);padding:6px 10px;overflow-wrap:anywhere}
+#matchup-grid td{text-align:center;padding:0;min-width:84px}#matchup-grid td:not(:has(button)){padding:6px 10px}
+#matchup-grid td button{display:block;width:100%;padding:6px 10px;background:none;border:0;border-radius:0;color:inherit;font:inherit;cursor:pointer}#matchup-grid td button small:last-child{color:inherit;text-decoration:underline}
+#matchup-grid strong,#matchup-grid small{display:block}#matchup-grid small{color:var(--muted)}
+.checkpoint-scroll{overflow:auto}.output-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}
+#checkpoint-comparison select,#run-resource select{max-width:100%}#checkpoint-differences,#matchups{margin-bottom:12px}#run-resource,#checkpoint-detail,#matchup-detail{overflow-wrap:anywhere}
+#checkpoint-movement h4,#checkpoint-movement p{margin:8px 0}
+.movement-chart{max-width:580px;margin:12px 0}
+.movement-bins{display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;gap:2px;align-items:end;border-bottom:1px solid var(--line)}
+.movement-bin{display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;height:88px;padding:0 2px;border:0;background:transparent;color:var(--ink)}
+.movement-bin:disabled{cursor:default}.movement-bin[aria-pressed=true]{outline:2px solid var(--accent);outline-offset:-2px}
+.movement-bar{display:block;background:var(--accent);border-radius:3px 3px 0 0}
+.movement-axis{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.movement-chart strong{overflow-wrap:anywhere}
+</style>
+<section><h3>Run resources</h3><div id="run-resources"></div><div id="run-resource"></div></section>
+<section id="checkpoint-comparison" hidden><h3>Checkpoint comparison</h3>
+<label>Metric <select id="checkpoint-metric"></select></label> <label id="checkpoint-split-label" hidden>Split <select id="checkpoint-split"></select></label>
+<div id="checkpoint-trend"></div>
+<div class="checkpoint-scroll"><table><thead><tr id="checkpoint-history-head"></tr></thead><tbody id="checkpoint-history"></tbody></table></div>
+<div id="checkpoint-differences" class="checkpoint-scroll" hidden><h4>Reported differences</h4><table><thead><tr><th>From</th><th>To</th><th>Difference</th></tr></thead><tbody id="checkpoint-difference-rows"></tbody></table></div>
+<div id="matchups" hidden><h4>Matchups</h4><label id="matchup-metric-label" hidden>Matchup metric <select id="matchup-metric"></select></label>
+<p id="matchup-caption"></p><div class="checkpoint-scroll"><table id="matchup-grid"></table></div><div id="matchup-detail"></div></div>
+<label>From <select id="checkpoint-left"></select></label> <label>To <select id="checkpoint-right"></select></label>
+<p id="checkpoint-change"></p><p id="checkpoint-coverage"></p>
+<div id="checkpoint-movement"></div>
+<div class="checkpoint-scroll"><table><thead><tr><th>Evaluation example</th><th>From</th><th>To</th><th>Change</th><th>Evidence</th></tr></thead><tbody id="checkpoint-examples"></tbody></table></div>
+<div id="checkpoint-detail"></div></section>

@@ -1,0 +1,3 @@
+id,prompt,response,label
+001,"Explain why the sky looks blue.","Air scatters shorter wavelengths of sunlight more strongly.",accurate
+002,"What is two plus two?","Five.",needs correction

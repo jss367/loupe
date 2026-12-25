@@ -1,0 +1,9 @@
+{
+  "id": "logged-run",
+  "group": "Example",
+  "title": "Run replayed from GEPA's own run log",
+  "description": "A synthetic search run offline with GEPA 0.1.4 and no model calls. The two files it names are the ones GEPA wrote: GEPAResult.to_dict() and the run_log.json of its run_dir.",
+  "metric": "Validation score",
+  "gepa_result": "logged_gepa_result.json",
+  "gepa_run_log": "logged_run_log.json"
+}

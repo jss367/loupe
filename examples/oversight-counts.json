@@ -1,0 +1,12 @@
+{
+  "replay": [
+    {"label": "Score the labeled summary with each prompt revision", "transfers": [
+      {"source": "existing_transcripts", "target": "monitor_model", "count": 1, "url": "/?label=scheming"},
+      {"source": "monitor_prompt", "target": "monitor_model", "count": 3, "url": "/oversight/prompts?work=summary-prompts&annotation=0"}
+    ]},
+    {"label": "Compare each report with the label", "transfers": [
+      {"source": "monitor_report", "target": "scorer", "count": 3}
+    ], "marks": [{"stage": "scorer", "text": "3 reports scored"}]}
+  ],
+  "citation_check": {"checked": 2, "accepted": 1, "flagged": 0}
+}

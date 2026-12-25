@@ -1,0 +1,89 @@
+/* The pipeline diagram that stage-diagram.mjs draws on both Oversight pages, the key above it, and the panel that
+   shows a selected stage or connection. Colors come from the theme variables in workspace.css. */
+
+/* The panel sits beside the diagram in a wide window and below it in a narrow one. */
+.diagram-layout { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 16px; align-items: start; }
+.diagram-main, .diagram-panel { min-width: 0; }
+.diagram-panel { container-type: inline-size; }
+@media (min-width: 1240px) {
+  .diagram-layout.panel-open { grid-template-columns: minmax(0, 1fr) clamp(320px, 28%, 400px); }
+  .diagram-layout.panel-open > .diagram-panel {
+    position: sticky;
+    top: var(--diagram-top, 72px);
+    box-sizing: border-box;
+    max-height: calc(100vh - var(--diagram-top, 72px) - 12px);
+    overflow: auto;
+    margin: 0 0 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--panel);
+  }
+}
+
+.diagram-tools { display: flex; align-items: flex-start; gap: 6px 16px; min-height: 28px; }
+.diagram-legend { flex: 1 1 0; min-width: 0; padding-top: 4px; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; color: var(--muted); font-size: 13px; }
+.diagram-legend[hidden] { display: none; }
+/* A long team name wraps inside the key, so it doesn't widen a narrow window. */
+.diagram-legend span { display: inline-flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+.diagram-legend svg { width: 33px; height: 18px; fill: var(--bg); stroke: var(--muted); stroke-width: 5; }
+.diagram-legend .team svg { stroke: var(--lane); stroke-width: 8; }
+.diagram-legend .line svg { stroke-dasharray: 18 12; }
+.diagram-legend .optional svg { opacity: .55; }
+.diagram-legend .loop svg { fill: none; }
+button.diagram-size {
+  flex: none;
+  margin-left: auto;
+  padding: 3px 10px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+button.diagram-size[hidden] { display: none; }
+
+.diagram-scroll { overflow: auto; margin: 8px 0 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+svg.stage-diagram { display: block; max-width: none; height: auto; margin-inline: auto; }
+.stage-diagram [role=button] { cursor: pointer; }
+.stage-diagram [role=button]:focus { outline: none; }
+
+.stage-diagram .wire { fill: none; stroke: var(--muted); stroke-width: 1.8; }
+.stage-diagram .loop { stroke-dasharray: 6 4; }
+.stage-diagram .hit { fill: none; stroke: transparent; stroke-width: 14; pointer-events: stroke; }
+.stage-diagram .stage .outline { fill: var(--bg); stroke: var(--lane, var(--line)); stroke-width: 2; }
+.stage-diagram .stage text { fill: var(--ink); font: 600 13px system-ui; text-anchor: middle; pointer-events: none; }
+.stage-diagram .stage .role { font-size: 10px; fill: var(--muted); }
+.stage-model { overflow: hidden; font: 600 12px/17px system-ui; color: var(--ink); text-align: center; white-space: nowrap; text-overflow: ellipsis; }
+/* A line inside the stage moves its name up and the line under it down. */
+.stage-diagram .stage.has-model > text:not(.role) { transform: translateY(-11px); }
+.stage-diagram .stage.has-model .role { transform: translateY(5px); }
+
+/* Touched by the selection the page shows, selected, optional, and optional but unused. */
+.stage-diagram .stage.match .outline { stroke: var(--lane, var(--muted)); stroke-width: 4; fill: color-mix(in srgb, var(--lane, var(--muted)) 12%, var(--bg)); }
+.stage-diagram .stage:focus-visible .outline, .stage-diagram .stage[aria-pressed=true] .outline { stroke: var(--lane, var(--ink)); stroke-width: 4; stroke-dasharray: 8 3; }
+.stage-diagram .connection.match .wire, .stage-diagram .connection:focus .wire, .stage-diagram .connection[aria-pressed=true] .wire { stroke: var(--ink); stroke-width: 4; }
+.stage-diagram .stage.optional .outline, .stage-diagram .connection.optional .wire { stroke-dasharray: 6 4; }
+.stage-diagram .stage.optional:not(.match):not(.in-use):not([aria-pressed=true]):not(:focus-visible),
+.stage-diagram .connection.optional:not(.match):not(.in-use):not([aria-pressed=true]):not(:focus) { opacity: .55; }
+
+/* What a page reports at a stage or connection. */
+.stage-diagram .stage.problem .outline { stroke: var(--red); stroke-width: 4; }
+.stage-diagram .connection.problem .wire, .stage-diagram .connection.dropped .wire { stroke: var(--red); stroke-width: 3; }
+.stage-diagram .problem-count circle { fill: var(--red); }
+.stage-diagram .problem-count text { fill: var(--bg); font: 700 11px system-ui; text-anchor: middle; }
+.stage-diagram .failed-pill rect, .stage-diagram .lost-pill rect { fill: var(--red-bg); stroke: var(--red); stroke-width: 1; }
+.stage-diagram .failed-pill text, .stage-diagram .lost-pill text { fill: var(--red); font: 600 10.5px system-ui; text-anchor: start; }
+.stage-diagram .drop-label { fill: var(--red); font: 700 12px system-ui; text-anchor: middle; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.stage-diagram .problem-count, .stage-diagram .failed-pill, .stage-diagram .lost-pill, .stage-diagram .drop-label { pointer-events: none; }
+
+.stage-diagram .edge-label text { fill: var(--ink); font: 500 12px system-ui; paint-order: stroke; stroke: var(--panel); stroke-width: 4px; stroke-linejoin: round; }
+.stage-diagram .edge-label.off { display: none; }
+
+/* A row of links in the layer over a stage, in the place of the line under its name. */
+.stage-results { overflow-x: auto; scrollbar-width: none; font: 500 11px/17px system-ui; color: var(--ink); text-align: center; white-space: nowrap; cursor: pointer; }
+.stage-results a { color: var(--accent); }
+.stage-results a[data-status=failed] { color: var(--red); }
+.stage-results a:focus-visible { outline-offset: -1px; }

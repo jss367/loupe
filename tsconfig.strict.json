@@ -1,0 +1,18 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "strictNullChecks": true
+  },
+  "include": [
+    "web/annotations-model.mjs", "web/batch-compare.mjs", "web/batch-pairs.mjs", "web/card-fields.mjs",
+    "web/catalog-charts.mjs", "web/catalog-model.mjs", "web/catalog-state.mjs", "web/column-counts.mjs",
+    "web/coverage-model.mjs", "web/gepa-model.mjs", "web/heatmap-model.mjs", "web/heatmap.mjs", "web/highlight.mjs",
+    "web/judge-model.mjs", "web/layout.mjs", "web/message-text.mjs", "web/mix-comparison.mjs", "web/model.mjs",
+    "web/monitor-bootstrap.mjs", "web/monitor-comparison.mjs", "web/named-splits.mjs", "web/overview-scores.mjs",
+    "web/phases.mjs", "web/prompt-diff.mjs", "web/prompt-history.mjs", "web/prompts.mjs", "web/quote-marks.mjs",
+    "web/reader-format.mjs", "web/reader-state.mjs", "web/recent-list.mjs", "web/record-filter.mjs",
+    "web/record-groups.mjs", "web/record-search.mjs", "web/run-format.mjs", "web/score-axis.mjs", "web/score-stats.mjs",
+    "web/shortcuts.mjs", "web/split-coverage-model.mjs", "web/structure-model.mjs", "web/survey-model.mjs",
+    "web/tool-calls.mjs", "web/globals.d.ts", "web/server-data.d.ts"
+  ]
+}

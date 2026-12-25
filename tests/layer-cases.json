@@ -1,0 +1,662 @@
+{
+ "revision": "rev",
+ "records": {
+  "r1": 3,
+  "r2": 1
+ },
+ "cases": [
+  {
+   "name": "minimal layers",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "wrong revision",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "other",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Expected annotation layers version 1 for this dataset revision."
+  },
+  {
+   "name": "wrong version",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 2,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Expected annotation layers version 1 for this dataset revision."
+  },
+  {
+   "name": "version true",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": true,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Expected annotation layers version 1 for this dataset revision."
+  },
+  {
+   "name": "duplicate layer",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     },
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Layers need unique IDs (up to 500 characters), names (up to 200 characters), and annotation arrays."
+  },
+  {
+   "name": "long layer name",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Layers need unique IDs (up to 500 characters), names (up to 200 characters), and annotation arrays."
+  },
+  {
+   "name": "lone surrogates in bounded fields",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "\ud800",
+      "name": "\udc00",
+      "annotations": [
+       {
+        "id": "\ud800",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "unknown trajectory",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r9",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "range inside the record",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "range": {
+         "start": 0,
+         "end": 2
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "range past the last message",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "range": {
+         "start": 0,
+         "end": 3
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "reversed range",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "range": {
+         "start": 2,
+         "end": 1
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "range and quote",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "range": {
+         "start": 0,
+         "end": 0
+        },
+        "quote": "x"
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "quote without evidence",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "",
+        "quote": "exact words"
+       }
+      ]
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "no evidence or quote",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": ""
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "missing source",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "unknown status",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "status": "done"
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "duplicate finding",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       },
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid finding in Layer: check unique IDs, trajectory IDs, message ranges or quotes, explanation, source, evidence, and status."
+  },
+  {
+   "name": "review fields and values",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "supplied_values": {
+         "support": "Partly"
+        },
+        "reviewer_values": {
+         "Ana": {
+          "support": "Yes"
+         }
+        }
+       }
+      ],
+      "review_fields": [
+       {
+        "id": "support",
+        "label": "Support",
+        "options": [
+         "Yes",
+         "Partly",
+         "No"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "error": null
+  },
+  {
+   "name": "review fields not an array",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ],
+      "review_fields": {}
+     }
+    ]
+   },
+   "error": "Expected a review_fields array."
+  },
+  {
+   "name": "review field with repeated options",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen."
+       }
+      ],
+      "review_fields": [
+       {
+        "id": "s",
+        "label": "S",
+        "options": [
+         "a",
+         "a"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Review fields need unique IDs, labels and distinct nonempty options."
+  },
+  {
+   "name": "value outside the options",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "supplied_values": {
+         "support": "Maybe"
+        }
+       }
+      ],
+      "review_fields": [
+       {
+        "id": "support",
+        "label": "Support",
+        "options": [
+         "Yes",
+         "Partly",
+         "No"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Finding values must match the declared review field IDs and options."
+  },
+  {
+   "name": "values without fields",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "supplied_values": {
+         "support": "Yes"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Finding values must match the declared review field IDs and options."
+  },
+  {
+   "name": "blank reviewer",
+   "bundle": {
+    "format": "loupe-annotation-layers",
+    "version": 1,
+    "revision": "rev",
+    "layers": [
+     {
+      "id": "l1",
+      "name": "Layer",
+      "annotations": [
+       {
+        "id": "f1",
+        "trajectory_id": "r1",
+        "explanation": "Why.",
+        "source": "Reviewer",
+        "evidence": "Seen.",
+        "reviewer_values": {
+         " ": {
+          "support": "Yes"
+         }
+        }
+       }
+      ],
+      "review_fields": [
+       {
+        "id": "support",
+        "label": "Support",
+        "options": [
+         "Yes",
+         "Partly",
+         "No"
+        ]
+       }
+      ]
+     }
+    ]
+   },
+   "error": "Invalid reviewer name."
+  }
+ ]
+}

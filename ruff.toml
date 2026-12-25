@@ -1,0 +1,12 @@
+# Lint with `ruff check .`; CI runs the same command.
+line-length = 160
+target-version = "py312"
+extend-exclude = ["node_modules", ".context", ".venv"]
+
+[lint]
+# Pyflakes, pycodestyle errors, and bugbear.
+select = ["E4", "E7", "E9", "F", "B"]
+ignore = [
+    "E731",  # Short lambdas assigned to names are a deliberate style here.
+    "B905",  # zip(strict=...) would change behavior where lengths may differ on purpose.
+]

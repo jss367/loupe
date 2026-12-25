@@ -1,0 +1,1979 @@
+[
+ {
+  "name": "minimal run",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "not an object",
+  "run": "run",
+  "error": "Provide a run name and a nonempty events array."
+ },
+ {
+  "name": "array",
+  "run": [],
+  "error": "Provide a run name and a nonempty events array."
+ },
+ {
+  "name": "blank name",
+  "run": {
+   "name": " ",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": "Provide a run name and a nonempty events array."
+ },
+ {
+  "name": "empty events",
+  "run": {
+   "name": "Run",
+   "events": []
+  },
+  "error": "Provide a run name and a nonempty events array."
+ },
+ {
+  "name": "unit must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "unit": ""
+  },
+  "error": "unit must be text."
+ },
+ {
+  "name": "unit_plural must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "unit": "pair",
+   "unit_plural": 3
+  },
+  "error": "unit_plural must be text."
+ },
+ {
+  "name": "positive label",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "positive_label": "scheming"
+  },
+  "error": null
+ },
+ {
+  "name": "blank positive label",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "positive_label": ""
+  },
+  "error": "positive_label must be text."
+ },
+ {
+  "name": "status outside the list",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "ok",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": "Event 1 needs a stage from the run’s stages, an iteration, a summary, and a status (passed, failed, skipped, or recorded)."
+ },
+ {
+  "name": "missing summary",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed"
+    }
+   ]
+  },
+  "error": "Event 1 needs a stage from the run’s stages, an iteration, a summary, and a status (passed, failed, skipped, or recorded)."
+ },
+ {
+  "name": "numeric iteration",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": 1,
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": "Event 1 needs a stage from the run’s stages, an iteration, a summary, and a status (passed, failed, skipped, or recorded)."
+ },
+ {
+  "name": "event that is not an object",
+  "run": {
+   "name": "Run",
+   "events": [
+    "score"
+   ]
+  },
+  "error": "Event 1 needs a stage from the run’s stages, an iteration, a summary, and a status (passed, failed, skipped, or recorded)."
+ },
+ {
+  "name": "declared stages",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score",
+     "label": "Score",
+     "group": "Blue team"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "undeclared stage",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "other",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Event 1 needs a stage from the run’s stages, an iteration, a summary, and a status (passed, failed, skipped, or recorded)."
+ },
+ {
+  "name": "empty stages",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": []
+  },
+  "error": "Declare at least one stage."
+ },
+ {
+  "name": "null stages",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": null
+  },
+  "error": "Declare at least one stage."
+ },
+ {
+  "name": "duplicate stage",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score"
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Each stage needs a unique text id."
+ },
+ {
+  "name": "stage label must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score",
+     "label": 2
+    }
+   ]
+  },
+  "error": "Stage score label must be text."
+ },
+ {
+  "name": "next by ID and object",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      "score",
+      {
+       "to": "score",
+       "label": "Scores",
+       "loop": true
+      }
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "stage and connection descriptions",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "description": "Writes the candidate.",
+     "next": [
+      {
+       "to": "score",
+       "description": "Each candidate goes to scoring."
+      }
+     ]
+    },
+    {
+     "id": "score",
+     "description": "Scores each candidate."
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "stage description must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score",
+     "description": " "
+    }
+   ]
+  },
+  "error": "Stage score description must be text."
+ },
+ {
+  "name": "connection description must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      {
+       "to": "score",
+       "description": 3
+      }
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a connection descriptions must be text."
+ },
+ {
+  "name": "next to an unknown stage",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      "b"
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "next optional must be boolean",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      {
+       "to": "score",
+       "optional": "yes"
+      }
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "next loop must be boolean",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      {
+       "to": "score",
+       "loop": "yes"
+      }
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "next label must be text",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      {
+       "to": "score",
+       "label": ""
+      }
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "next must be an array",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": "score"
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "next entry null",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "a",
+     "next": [
+      null
+     ]
+    },
+    {
+     "id": "score"
+    }
+   ]
+  },
+  "error": "Stage a must list declared stage IDs in next, each as an ID or {\"to\": ID, \"loop\": true}."
+ },
+ {
+  "name": "compare declared stages",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score",
+     "compare": {
+      "report": "score",
+      "prompt": "score"
+     }
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "compare unknown stage",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ],
+   "stages": [
+    {
+     "id": "score",
+     "compare": {
+      "report": "score",
+      "prompt": "p"
+     }
+    }
+   ]
+  },
+  "error": "Stage comparisons need declared report and prompt stages."
+ },
+ {
+  "name": "relative and web links",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "Pairs",
+       "url": "/catalog?dataset=x"
+      },
+      {
+       "label": "Site",
+       "url": "https://example.org/a"
+      },
+      {
+       "label": "Host",
+       "url": "//example.org"
+      },
+      {
+       "label": "Port and path",
+       "url": "https://me@a_b.example.org:8080/a b"
+      },
+      {
+       "label": "IPv6",
+       "url": "http://[::1]:8787/"
+      },
+      {
+       "label": "IPv4",
+       "url": "http://127.0.0.1/"
+      }
+     ]
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "javascript link",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "javascript:alert(1)"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "mailto link",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "mailto:a@example.org"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "web link without a host",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "https://"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "web link with a space in its host",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "https://a b"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "web link with an escaped space in its host",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "//a%20b/page"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "web link with an invalid IPv4 host",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "http://10.0.0.999/"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "web link with an invalid port",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "label": "x",
+       "url": "https://example.org:99999/"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "link without a label",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "links": [
+      {
+       "url": "/catalog"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 evidence links need a label and a web URL."
+ },
+ {
+  "name": "prompts",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "prompts": [
+      {
+       "label": "Monitor",
+       "content": "Rate it."
+      },
+      {
+       "label": "Chat",
+       "content": [
+        {
+         "role": "user",
+         "content": "hi"
+        }
+       ]
+      },
+      {
+       "label": "Request",
+       "content": {
+        "model": "m"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "empty structured prompt",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "prompts": [
+      {
+       "label": "Monitor",
+       "content": {}
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 prompts need a label and text or structured content."
+ },
+ {
+  "name": "prompt without label",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "prompts": [
+      {
+       "content": "Rate it."
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Event 1 prompts need a label and text or structured content."
+ },
+ {
+  "name": "rewrite",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "rewrite": {
+      "before": "Old",
+      "after": "New"
+     }
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "rewrite missing after",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "rewrite": {
+      "before": "Old"
+     }
+    }
+   ]
+  },
+  "error": "A rewrite needs before and after prompt text."
+ },
+ {
+  "name": "blank attempt",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "attempt": ""
+    }
+   ]
+  },
+  "error": "Attempt must be a nonempty ID."
+ },
+ {
+  "name": "evidence with location",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "record": "all-0000-t1",
+       "message": 2
+      }
+     ]
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "evidence message without record",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "message": 2
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Evidence needs trajectory IDs and optional reader locations."
+ },
+ {
+  "name": "evidence message zero",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "record": "r",
+       "message": 0
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Evidence needs trajectory IDs and optional reader locations."
+ },
+ {
+  "name": "evidence message fractional",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "record": "r",
+       "message": 1.5
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Evidence needs trajectory IDs and optional reader locations."
+ },
+ {
+  "name": "evidence message too large for a float",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "record": "r",
+       "message": 9999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Evidence needs trajectory IDs and optional reader locations."
+ },
+ {
+  "name": "evidence message written as 2.0",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evidence": [
+      {
+       "id": "t1",
+       "record": "r",
+       "message": 2.0
+      }
+     ]
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "evaluation",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evaluation": {
+      "before": [
+       {
+        "id": "t1",
+        "label": "scheming",
+        "flagged": true
+       }
+      ],
+      "after": [
+       {
+        "id": "t1",
+        "label": "scheming",
+        "flagged": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "evaluation missing a side",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evaluation": {
+      "before": [
+       {
+        "id": "t1",
+        "label": "scheming",
+        "flagged": true
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "error": "Each evaluation needs unique labeled cases with a boolean flagged verdict."
+ },
+ {
+  "name": "evaluation flagged must be boolean",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evaluation": {
+      "before": [
+       {
+        "id": "t1",
+        "label": "x",
+        "flagged": 1
+       }
+      ],
+      "after": []
+     }
+    }
+   ]
+  },
+  "error": "Each evaluation needs unique labeled cases with a boolean flagged verdict."
+ },
+ {
+  "name": "evaluation duplicate case",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "evaluation": {
+      "before": [
+       {
+        "id": "t1",
+        "label": "scheming",
+        "flagged": true
+       },
+       {
+        "id": "t1",
+        "label": "scheming",
+        "flagged": true
+       }
+      ],
+      "after": []
+     }
+    }
+   ]
+  },
+  "error": "Each evaluation needs unique labeled cases with a boolean flagged verdict."
+ },
+ {
+  "name": "retry of an earlier failure",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "failed",
+     "summary": "Scored.",
+     "attempt": "a1"
+    },
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "attempt": "a2",
+     "retry_of": "a1"
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "retry without its failure",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "attempt": "a2",
+     "retry_of": "a1"
+    }
+   ]
+  },
+  "error": "A retry needs an attempt ID and an earlier failed attempt in its round."
+ },
+ {
+  "name": "retry in another round",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "failed",
+     "summary": "Scored.",
+     "attempt": "a1"
+    },
+    {
+     "iteration": "2",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "attempt": "a2",
+     "retry_of": "a1"
+    }
+   ]
+  },
+  "error": "A retry needs an attempt ID and an earlier failed attempt in its round."
+ },
+ {
+  "name": "retry without its own attempt",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "failed",
+     "summary": "Scored.",
+     "attempt": "a1"
+    },
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "retry_of": "a1"
+    }
+   ]
+  },
+  "error": "A retry needs an attempt ID and an earlier failed attempt in its round."
+ },
+ {
+  "name": "batch",
+  "run": {
+   "name": "Batch",
+   "unit": "pair",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "cost_usd": 1.5,
+     "first_pass_kept": true
+    },
+    {
+     "id": "p2",
+     "outcome": "lost",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Failed",
+       "cost_usd": 0
+      }
+     ],
+     "first_pass_kept": null
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "batch without a name",
+  "run": {
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Provide a run name and a nonempty events array."
+ },
+ {
+  "name": "batch and events",
+  "run": {
+   "name": "Run",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    }
+   ],
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "empty batch",
+  "run": {
+   "name": "Batch",
+   "batch": []
+  },
+  "error": "A batch needs one row per item."
+ },
+ {
+  "name": "duplicate row",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    },
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Each row needs a unique ID and a kept, lost, or pending outcome."
+ },
+ {
+  "name": "unknown outcome",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "done",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Each row needs a unique ID and a kept, lost, or pending outcome."
+ },
+ {
+  "name": "first pass kept on a lost row",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "lost",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "first_pass_kept": true
+    }
+   ]
+  },
+  "error": "first_pass_kept must be a boolean, and true requires a kept outcome."
+ },
+ {
+  "name": "first pass kept as a string",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "first_pass_kept": "yes"
+    }
+   ]
+  },
+  "error": "first_pass_kept must be a boolean, and true requires a kept outcome."
+ },
+ {
+  "name": "negative row cost",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "cost_usd": -1
+    }
+   ]
+  },
+  "error": "Row costs must be nonnegative USD amounts."
+ },
+ {
+  "name": "boolean row cost",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "cost_usd": true
+    }
+   ]
+  },
+  "error": "Row costs must be nonnegative USD amounts."
+ },
+ {
+  "name": "null row cost",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "cost_usd": null
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "no attempts",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": []
+    }
+   ]
+  },
+  "error": "List each row’s stage attempts in order."
+ },
+ {
+  "name": "attempt without verdict",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Each attempt needs a stage and verdict."
+ },
+ {
+  "name": "attempt cost as text",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed",
+       "cost_usd": "1"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Attempt costs must be nonnegative USD amounts."
+ },
+ {
+  "name": "batch with durations",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "a",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed",
+       "duration_seconds": 0
+      }
+     ],
+     "duration_seconds": 12.5
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "negative row duration",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "a",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "duration_seconds": -1
+    }
+   ]
+  },
+  "error": "Row durations must be nonnegative numbers of seconds."
+ },
+ {
+  "name": "null row duration",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "a",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ],
+     "duration_seconds": null
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "attempt duration as text",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "a",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed",
+       "duration_seconds": "3"
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Attempt durations must be nonnegative numbers of seconds."
+ },
+ {
+  "name": "boolean attempt duration",
+  "run": {
+   "name": "Batch",
+   "batch": [
+    {
+     "id": "a",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed",
+       "duration_seconds": true
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Attempt durations must be nonnegative numbers of seconds."
+ },
+ {
+  "name": "comparison",
+  "run": {
+   "name": "Writers",
+   "batches": [
+    {
+     "name": "A",
+     "batch": [
+      {
+       "id": "p1",
+       "outcome": "kept",
+       "attempts": [
+        {
+         "stage": "Review",
+         "verdict": "Passed"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "name": "B",
+     "batch": [
+      {
+       "id": "p1",
+       "outcome": "kept",
+       "attempts": [
+        {
+         "stage": "Review",
+         "verdict": "Passed"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "comparison with a batch",
+  "run": {
+   "name": "Writers",
+   "batch": [
+    {
+     "id": "p1",
+     "outcome": "kept",
+     "attempts": [
+      {
+       "stage": "Review",
+       "verdict": "Passed"
+      }
+     ]
+    }
+   ],
+   "batches": [
+    {
+     "name": "A",
+     "batch": [
+      {
+       "id": "p1",
+       "outcome": "kept",
+       "attempts": [
+        {
+         "stage": "Review",
+         "verdict": "Passed"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "error": "A comparison needs a name and a nonempty batches array."
+ },
+ {
+  "name": "comparison without names",
+  "run": {
+   "name": "Writers",
+   "batches": [
+    {
+     "batch": [
+      {
+       "id": "p1",
+       "outcome": "kept",
+       "attempts": [
+        {
+         "stage": "Review",
+         "verdict": "Passed"
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  "error": "Each batch needs a name."
+ },
+ {
+  "name": "comparison with an empty batch",
+  "run": {
+   "name": "Writers",
+   "batches": [
+    {
+     "name": "A",
+     "batch": []
+    }
+   ]
+  },
+  "error": "A batch needs one row per item."
+ },
+ {
+  "name": "event cost and budget",
+  "run": {
+   "name": "Run",
+   "budget_usd": 200,
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "cost_usd": 12.5
+    },
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "cost_usd": 0
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "negative event cost",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "cost_usd": -1
+    }
+   ]
+  },
+  "error": "Event 1 cost_usd must be a nonnegative USD amount."
+ },
+ {
+  "name": "text event cost",
+  "run": {
+   "name": "Run",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    },
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "cost_usd": "3"
+    }
+   ]
+  },
+  "error": "Event 2 cost_usd must be a nonnegative USD amount."
+ },
+ {
+  "name": "zero budget",
+  "run": {
+   "name": "Run",
+   "budget_usd": 0,
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": "budget_usd must be a positive USD amount."
+ },
+ {
+  "name": "null budget",
+  "run": {
+   "name": "Run",
+   "budget_usd": null,
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored."
+    }
+   ]
+  },
+  "error": "budget_usd must be a positive USD amount."
+ },
+ {
+  "name": "missing message target stays visible",
+  "run": {
+   "name": "Notice review",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "revision_review": {
+      "before": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "after": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "findings": [
+       {
+        "text": "Check opening date",
+        "after": {
+         "message": 99
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "error": null
+ },
+ {
+  "name": "empty revision citation",
+  "run": {
+   "name": "Notice review",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "revision_review": {
+      "before": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "after": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "findings": [
+       {
+        "text": "Check opening date",
+        "after": {}
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "error": "A revision citation needs a positive message number or a nonempty quote."
+ },
+ {
+  "name": "invalid revision message number",
+  "run": {
+   "name": "Notice review",
+   "events": [
+    {
+     "iteration": "1",
+     "stage": "score",
+     "status": "passed",
+     "summary": "Scored.",
+     "revision_review": {
+      "before": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "after": {
+       "label": "Notice",
+       "messages": [
+        "Opening soon"
+       ]
+      },
+      "findings": [
+       {
+        "text": "Check opening date",
+        "after": {
+         "message": 0
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  "error": "A revision citation needs a positive message number or a nonempty quote."
+ }
+]

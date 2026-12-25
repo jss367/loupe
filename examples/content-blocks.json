@@ -1,0 +1,20 @@
+[
+  {
+    "id": "native-blocks",
+    "messages": [
+      {"role": "user", "content": [{"type": "text", "text": "Calculate two plus two and check the weather."}]},
+      {"role": "assistant", "content": [
+        {"type": "thinking", "thinking": "Check both sources before answering.", "signature": "example-signature"},
+        {"type": "text", "text": "Checking the calculation and weather."},
+        {"type": "tool_use", "id": "calc", "name": "calculator", "input": {"expression": "2 + 2"}},
+        {"type": "tool_use", "id": "weather", "name": "weather", "input": {"city": "San Francisco"}}
+      ]},
+      {"role": "user", "content": [
+        {"type": "tool_result", "tool_use_id": "calc", "content": [{"type": "text", "text": "The sum is 4."}]},
+        {"type": "tool_result", "tool_use_id": "weather", "content": "Weather service unavailable.", "is_error": true},
+        {"type": "text", "text": "Use only the confirmed result."}
+      ]},
+      {"role": "assistant", "content": [{"type": "output_text", "text": "Two plus two is four. The weather check failed."}]}
+    ]
+  }
+]

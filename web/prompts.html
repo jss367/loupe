@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prompt versions · Loupe</title><script src="/theme.js"></script><link rel="stylesheet" href="/workspace.css">
+<style>
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--bg) }
+header { border-bottom: 1px solid var(--line); padding: 8px 18px; display: flex; align-items: center }
+.brand { display: flex; align-items: center; gap: 16px; min-width: 0; flex-wrap: wrap }
+header h1 { font: 700 22px/1.15 system-ui; margin: 0 }
+main { max-width: 1180px; margin: auto; padding: 20px 16px }
+h2 { margin: 0 }
+.bar { display: flex; align-items: center; gap: 16px; flex-wrap: wrap }
+button { font: inherit; cursor: pointer; padding: 5px 10px }
+a { color: var(--accent) }
+body { border-top: 0 }
+#page-title { margin-top: 18px; font-size: 1.5rem }
+[hidden] { display: none }
+</style></head><body>
+<header><div class="brand"><h1>Loupe</h1><nav class="site-nav" data-page="prompts" aria-label="Loupe pages"></nav><script src="/nav.js"></script></div></header>
+<main><div class="bar"><h2>Prompt versions</h2>
+<button id="open">Open GEPA run JSON</button><input type="file" accept=".json,application/json" id="files" multiple hidden>
+<a id="current-run" href="/prompts" hidden>Open current GEPA run</a>
+<a href="/prompts?run=example">View example runs</a></div>
+<p id="error" role="alert"></p><section id="histories" hidden></section>
+<!-- GEPA viewer --></main>
+<script type="module" src="/prompts.mjs"></script></body></html>
