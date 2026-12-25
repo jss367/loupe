@@ -9,7 +9,6 @@
   background: #fbfcf8;
 }
 body {
-  overflow-x: clip;
   margin: 0;
   background: radial-gradient(ellipse 54% 32rem at 80% 19rem, #cbeadc, transparent),
               linear-gradient(#f2f8ef, transparent 48rem);
