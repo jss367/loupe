@@ -1,5 +1,3 @@
-import {showCountRecords} from './overview-records.mjs';
-
 // A link the page may follow: http, https, or a path on this server. Anything else gives null.
 export function safeHref(href) {
   if (typeof href !== 'string' || !href || !URL.canParse(href, location.href)) return null;
@@ -7,8 +5,8 @@ export function safeHref(href) {
   return ['http:', 'https:'].includes(url.protocol) ? url.href : null;
 }
 
-// A count opens its records when it names them or links to them.
-const opensRecords = transfer => Boolean(transfer.records || transfer.dataset || safeHref(transfer.url));
+// A count names the records behind it or links to them.
+const namesRecords = transfer => Boolean(transfer.records || transfer.dataset || safeHref(transfer.url));
 
 // What a transfer can say it carries, in its `carries` field, and what the key calls each kind. A count that names a
 // kind shows that kind's picture beside its number, so a reader can tell a trained model from the transcripts that
@@ -135,10 +133,14 @@ export function frameName(steps, index) {
 // `onFrame` hears about each recorded frame shown ({steps, index, lanes, prompts, scores}), and null when none is. `prompts`
 // is the replay's prompt table, which a mark's own `prompts` name by key.
 /**
- * @param {SVGSVGElement} map the reference diagram
+ * @param {SVGSVGElement} map the diagram the counts move on
  * @param {(frame: {steps: any[], index: number, lanes: Map<any, string>, prompts: Record<string, any>, scores: any} | null) => void} [onFrame]
+ * @param {{showRecords?: Function, title?: string, description?: string}} [page] What differs between the pages that
+ *   replay: `showRecords` lists the records behind a count (overview-records.mjs), and without it a count opens
+ *   nothing. `title` and `description` name a recorded replay and say where its counts come from.
  */
-export function setupFlow(flow, names, map, pathFor, nodeFor, onFrame = () => {}) {
+export function setupFlow(flow, names, map, pathFor, nodeFor, onFrame = () => {}, page = {}) {
+  const opensRecords = transfer => Boolean(page.showRecords) && namesRecords(transfer);
   /** @type {(id: string) => any} */
   const $ = id => document.getElementById(id);
   const panel = $('flow'), form = $('flow-controls'), status = $('flow-status'), shelf = $('count-records');
@@ -196,7 +198,7 @@ export function setupFlow(flow, names, map, pathFor, nodeFor, onFrame = () => {}
   }
   function openCount(transfer, description, count) {
     stop();
-    return showCountRecords(shelf, transfer, description, count);
+    return page.showRecords(shelf, transfer, description, count);
   }
   function reset() {
     stop();
@@ -726,7 +728,7 @@ export function setupFlow(flow, names, map, pathFor, nodeFor, onFrame = () => {}
     valid = !problem;
     if (valid) fitLanes();
     panel.hidden = !item && !flow;
-    panel.querySelector('summary').textContent = recorded ? 'Recorded counts' : 'Simulate task flow';
+    panel.querySelector('summary').textContent = recorded ? page.title ?? 'Recorded counts' : 'Simulate task flow';
     $('flow-inputs').hidden = recorded;
     for (const input of controls.values()) input.disabled = recorded;
     form.hidden = !steps.length || !valid;
@@ -743,10 +745,15 @@ export function setupFlow(flow, names, map, pathFor, nodeFor, onFrame = () => {}
     notes.hidden = !missing.length;
     $('flow-description').textContent = recorded
       ? (form.hidden ? item.count_error || problem || 'No recorded flow counts are available for this work.'
-        : 'Counts from the linked experiment artifact. Each step shows the population or calls counted there.')
+        : page.description ?? 'Counts from the linked experiment artifact. Each step shows the population or calls counted there.')
       : flow?.description || '';
     panel.open = recorded || new URL(location.href).searchParams.get('flow') === '1';
     if (recorded && !form.hidden) frame(0);
   }
-  return {play, setView, openCount};
+  // Show the first move of a recorded frame, by the frame's number from 0.
+  function seek(number) {
+    const at = steps.findIndex(step => step.frame === number);
+    if (at >= 0 && at !== index) show(at);
+  }
+  return {play, setView, openCount, seek};
 }

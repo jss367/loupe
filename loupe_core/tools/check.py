@@ -295,6 +295,99 @@ def validate_run(run):
         prompts = event.get("prompts", _ABSENT)
         if prompts is not _ABSENT and not (isinstance(prompts, list) and all(valid_prompt(p) for p in prompts)):
             raise CheckError(f"Event {index + 1} prompts need a label and text or structured content.")
+    if "replay" in run:
+        _validate_replay(run, known)
+
+
+CARRIED = ("data", "prompt", "model", "score")
+STATUSES = ("passed", "failed", "skipped", "recorded")
+
+
+def _optional_text(item, keys):
+    return all(key not in item or text_field(item[key]) for key in keys)
+
+
+def _one_of(value, choices):
+    return isinstance(value, str) and value in choices
+
+
+def _validate_replay(run, known):
+    """Mirror validateReplay in run-format.mjs: steps on the run's own stages, with optional times, spans and series."""
+    replay = run["replay"]
+    steps = _get(replay, "steps")
+    if not isinstance(replay, dict) or not isinstance(steps, list) or not steps:
+        raise CheckError("A replay needs a nonempty steps array.")
+    stages = run.get("stages", [])
+    connections = {(stage["id"], _target(entry)) for stage in stages
+                   for entry in stage.get("next", []) if isinstance(_target(entry), str)}
+
+    def declared(key):
+        return isinstance(key, str) and key in known
+
+    timed, last = 0, -math.inf
+    for index, step in enumerate(steps):
+        name = f"Replay step {index + 1}"
+        if not isinstance(step, dict) or not text_field(step.get("label")) or not _optional_text(step, ("detail", "iteration")):
+            raise CheckError(f"{name} needs a label, and its detail and iteration must be text.")
+        transfers, marks = step.get("transfers", []), step.get("marks", [])
+        if not isinstance(transfers, list) or not isinstance(marks, list) or not transfers and not marks:
+            raise CheckError(f"{name} needs a transfer or a mark.")
+        for transfer in transfers:
+            if (not isinstance(transfer, dict) or not declared(transfer.get("source")) or ("target" in transfer and not (
+                    declared(transfer["target"]) and (transfer["source"], transfer["target"]) in connections))):
+                raise CheckError(f"{name} has a transfer that does not start at a declared stage or follow a declared connection.")
+            count = transfer.get("count")
+            if (not _safe_integer(count) or count < 0 or not _optional_text(transfer, ("lane", "unit", "detail"))
+                    or ("carries" in transfer and not _one_of(transfer["carries"], CARRIED))):
+                raise CheckError(f"{name} transfers need a nonnegative whole count, text for lane, unit, and detail, "
+                                 "and carries of data, prompt, model, or score.")
+        for mark in marks:
+            if (not isinstance(mark, dict) or not declared(mark.get("stage")) or not text_field(mark.get("text"))
+                    or not _optional_text(mark, ("lane", "detail"))
+                    or ("highlight" in mark and not isinstance(mark["highlight"], bool))):
+                raise CheckError(f"{name} marks need a declared stage, text, and a true or false highlight.")
+        if "links" in step and not (isinstance(step["links"], list) and all(evidence_url(link) for link in step["links"])):
+            raise CheckError(f"{name} links need a label and a web URL.")
+        if "resources" in step and not (isinstance(step["resources"], list) and all(text_field(key) for key in step["resources"])):
+            raise CheckError(f"{name} resources must be a list of resource IDs.")
+        if "at" in step:
+            if not _finite(step["at"]) or step["at"] < last:
+                raise CheckError(f"{name} at must be a number no earlier than the step before it.")
+            last = step["at"]
+            timed += 1
+    if timed and timed != len(steps):
+        raise CheckError("Give every replay step an at time, or none.")
+    if "time" in replay and not (isinstance(replay["time"], dict) and _optional_text(replay["time"], ("label", "unit"))):
+        raise CheckError("A replay’s time needs text for its label and unit.")
+    if "notes" in replay and not (isinstance(replay["notes"], list) and all(text_field(note) for note in replay["notes"])):
+        raise CheckError("A replay’s notes must be a list of text.")
+    for key in ("spans", "series"):
+        if key in replay and not isinstance(replay[key], list):
+            raise CheckError(f"A replay’s {key} must be an array.")
+    spans, series = replay.get("spans", []), replay.get("series", [])
+    if (spans or series) and not timed:
+        raise CheckError("A replay with spans or series needs an at time on every step.")
+    for index, span in enumerate(spans):
+        if (not isinstance(span, dict) or not declared(span.get("stage")) or not text_field(span.get("label"))
+                or not _finite(span.get("start")) or not _finite(span.get("end")) or span["end"] < span["start"]
+                or ("waited_from" in span and not (_finite(span["waited_from"]) and span["waited_from"] <= span["start"]))
+                or ("status" in span and not _one_of(span["status"], STATUSES)) or not _optional_text(span, ("detail",))):
+            raise CheckError(f"Replay span {index + 1} needs a declared stage, a label, and a start no later than its end. "
+                             "Its waited_from must be no later than its start, its status one an event can have, and its detail text.")
+    for index, item in enumerate(series):
+        points = _get(item, "points")
+        ordered = isinstance(item, dict) and isinstance(points, list) and len(points) > 0
+        previous = -math.inf
+        for point in points if ordered else []:
+            if not (isinstance(point, dict) and _finite(point.get("at")) and _finite(point.get("value"))
+                    and point["at"] >= previous and _optional_text(point, ("label",))):
+                ordered = False
+                break
+            previous = point["at"]
+        if (not ordered or not text_field(item.get("label")) or not _optional_text(item, ("unit", "limit_label"))
+                or ("limit" in item and not _finite(item["limit"])) or ("best" in item and not _one_of(item["best"], ("higher", "lower")))):
+            raise CheckError(f"Replay series {index + 1} needs a label and points in time order, each with an at and a value. "
+                             "Its limit must be a number and its best higher or lower.")
 
 
 LAYER_LIMITS = {"bytes": 5 * 1024 * 1024, "layers": 100, "findings": 2000, "id": 500, "name": 200, "text": 20000}

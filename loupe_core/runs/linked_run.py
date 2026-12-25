@@ -82,6 +82,13 @@ def validate_event_references(manifest, loaded):
     events = manifest.get("events")
     if not identifier(manifest.get("name")) or not isinstance(events, list) or not events:
         raise ValueError("A linked run needs a name and recorded events")
+    # A replay frame may name the resources behind it, as an event does.
+    replay = manifest.get("replay")
+    frames = replay.get("steps") if isinstance(replay, dict) else None
+    for frame in frames if isinstance(frames, list) else []:
+        refs = frame.get("resources", []) if isinstance(frame, dict) else []
+        if not isinstance(refs, list) or any(not identifier(i) or i not in loaded for i in refs):
+            raise ValueError("Replay step names an unknown resource")
     for event in events:
         if not isinstance(event, dict):
             raise ValueError("Events must be objects")

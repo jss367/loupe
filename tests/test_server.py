@@ -894,13 +894,17 @@ class OpenDatasetTests(unittest.TestCase):
     def test_both_oversight_pages_load_the_shared_diagram_script_and_styles(self):
         opener = build_opener(ProxyHandler({}))
         for path, kind, text in (("/stage-diagram.mjs", "text/javascript", "export function drawDiagram"),
-                                 ("/stage-diagram.css", "text/css", ".stage-diagram")):
+                                 ("/stage-diagram.css", "text/css", ".stage-diagram"),
+                                 ("/replay.css", "text/css", "#place-frame"),
+                                 ("/run-timeline.mjs", "text/javascript", "export function drawTimeline")):
             with opener.open(self.url + path) as response:
                 self.assertEqual(response.headers.get_content_type(), kind)
                 self.assertIn(text, response.read().decode())
         for path, script in (("/oversight", "oversight.mjs"), ("/oversight/overview", "overview.mjs")):
             with opener.open(self.url + path) as response:
-                self.assertIn('href="/stage-diagram.css"', response.read().decode())
+                page = response.read().decode()
+                self.assertIn('href="/stage-diagram.css"', page)
+                self.assertIn('href="/replay.css"', page)
             with opener.open(self.url + "/" + script) as response:
                 self.assertIn("from './stage-diagram.mjs'", response.read().decode())
 

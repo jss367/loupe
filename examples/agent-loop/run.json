@@ -365,5 +365,439 @@
         0.03
       ]
     }
-  ]
+  ],
+  "replay": {
+    "time": {
+      "label": "Run time",
+      "unit": "h"
+    },
+    "notes": [
+      "The run did not record how long the agent spent on each decision."
+    ],
+    "steps": [
+      {
+        "label": "Check the base model on dev",
+        "detail": "The base model scores 0.41 before any training.",
+        "at": 0,
+        "iteration": "A",
+        "transfers": [
+          {
+            "source": "check",
+            "count": 1,
+            "unit": "check",
+            "carries": "score"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "check",
+            "text": "base 0.41"
+          }
+        ],
+        "resources": [
+          "base"
+        ]
+      },
+      {
+        "label": "Queue run A",
+        "detail": "Labels only, for 200 steps.",
+        "at": 0.3,
+        "iteration": "A",
+        "transfers": [
+          {
+            "source": "check",
+            "target": "train",
+            "count": 1,
+            "unit": "training job",
+            "carries": "data"
+          }
+        ]
+      },
+      {
+        "label": "Run A finishes training",
+        "at": 1.5,
+        "iteration": "A",
+        "transfers": [
+          {
+            "source": "train",
+            "target": "evaluate",
+            "count": 1,
+            "unit": "checkpoint",
+            "carries": "model"
+          }
+        ]
+      },
+      {
+        "label": "Run A scores 0.58 on dev",
+        "at": 1.7,
+        "iteration": "A",
+        "transfers": [
+          {
+            "source": "evaluate",
+            "target": "decide",
+            "count": 1,
+            "unit": "score",
+            "carries": "score"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "evaluate",
+            "text": "run A 0.58",
+            "highlight": true
+          }
+        ],
+        "resources": [
+          "run-a"
+        ]
+      },
+      {
+        "label": "Keep run A",
+        "at": 1.8,
+        "iteration": "A",
+        "transfers": [
+          {
+            "source": "decide",
+            "target": "check",
+            "count": 1,
+            "unit": "next idea"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "decide",
+            "text": "kept run A"
+          }
+        ]
+      },
+      {
+        "label": "Queue run B",
+        "detail": "Labels with written rationales.",
+        "at": 1.9,
+        "iteration": "B",
+        "transfers": [
+          {
+            "source": "check",
+            "target": "train",
+            "count": 1,
+            "unit": "training job",
+            "carries": "data"
+          }
+        ]
+      },
+      {
+        "label": "Run B finishes training",
+        "at": 3.3,
+        "iteration": "B",
+        "transfers": [
+          {
+            "source": "train",
+            "target": "evaluate",
+            "count": 1,
+            "unit": "checkpoint",
+            "carries": "model"
+          }
+        ]
+      },
+      {
+        "label": "Run B scores 0.55 on dev",
+        "detail": "Run A stays the best run.",
+        "at": 3.5,
+        "iteration": "B",
+        "transfers": [
+          {
+            "source": "evaluate",
+            "target": "decide",
+            "count": 1,
+            "unit": "score",
+            "carries": "score"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "evaluate",
+            "text": "run B 0.55"
+          }
+        ],
+        "resources": [
+          "run-b"
+        ]
+      },
+      {
+        "label": "Drop rationales",
+        "at": 3.55,
+        "iteration": "B",
+        "transfers": [
+          {
+            "source": "decide",
+            "target": "check",
+            "count": 1,
+            "unit": "next idea"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "decide",
+            "text": "dropped run B"
+          }
+        ]
+      },
+      {
+        "label": "Drop training on excerpts",
+        "detail": "A check on existing scores showed no gain, so no training job was queued.",
+        "at": 3.7,
+        "iteration": "C",
+        "marks": [
+          {
+            "stage": "check",
+            "text": "excerpts: no gain"
+          }
+        ]
+      },
+      {
+        "label": "Queue run C and a longer run A",
+        "detail": "Run C continues run A on twice as much data. The longer run A continues on the same data.",
+        "at": 3.8,
+        "iteration": "C",
+        "transfers": [
+          {
+            "source": "check",
+            "target": "train",
+            "count": 2,
+            "unit": "training jobs",
+            "carries": "data"
+          }
+        ]
+      },
+      {
+        "label": "Both runs finish training",
+        "at": 5.0,
+        "iteration": "C",
+        "transfers": [
+          {
+            "source": "train",
+            "target": "evaluate",
+            "count": 2,
+            "unit": "checkpoints",
+            "carries": "model"
+          }
+        ]
+      },
+      {
+        "label": "Run C scores 0.66 on dev",
+        "detail": "Continuing run A on the same data reaches 0.52.",
+        "at": 5.3,
+        "iteration": "C",
+        "transfers": [
+          {
+            "source": "evaluate",
+            "target": "decide",
+            "count": 2,
+            "unit": "scores",
+            "carries": "score"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "evaluate",
+            "text": "run C 0.66",
+            "highlight": true
+          }
+        ],
+        "resources": [
+          "run-c",
+          "run-a-longer"
+        ]
+      },
+      {
+        "label": "Choose run C",
+        "at": 5.35,
+        "iteration": "C",
+        "marks": [
+          {
+            "stage": "decide",
+            "text": "final: run C",
+            "highlight": true
+          }
+        ]
+      },
+      {
+        "label": "Run C scores 0.47 on test",
+        "detail": "The base model scores 0.44 on the same test set.",
+        "at": 5.9,
+        "iteration": "C",
+        "transfers": [
+          {
+            "source": "test",
+            "count": 1,
+            "unit": "final score",
+            "carries": "score"
+          }
+        ],
+        "marks": [
+          {
+            "stage": "test",
+            "text": "0.47, base 0.44"
+          }
+        ]
+      }
+    ],
+    "spans": [
+      {
+        "stage": "check",
+        "label": "Base model on dev",
+        "start": 0,
+        "end": 0.25,
+        "status": "passed"
+      },
+      {
+        "stage": "check",
+        "label": "Excerpts check",
+        "start": 3.6,
+        "end": 3.7,
+        "status": "skipped",
+        "detail": "Run on existing scores."
+      },
+      {
+        "stage": "train",
+        "label": "Run A",
+        "start": 0.4,
+        "end": 1.5,
+        "waited_from": 0.3
+      },
+      {
+        "stage": "train",
+        "label": "Run B",
+        "start": 2.2,
+        "end": 3.3,
+        "waited_from": 1.9,
+        "detail": "Waited 0.3 h for a free GPU."
+      },
+      {
+        "stage": "train",
+        "label": "Run C",
+        "start": 3.85,
+        "end": 5.0,
+        "waited_from": 3.8
+      },
+      {
+        "stage": "train",
+        "label": "Run A, longer",
+        "start": 4.0,
+        "end": 4.9,
+        "waited_from": 3.8
+      },
+      {
+        "stage": "evaluate",
+        "label": "Run A on dev",
+        "start": 1.5,
+        "end": 1.7
+      },
+      {
+        "stage": "evaluate",
+        "label": "Run B on dev",
+        "start": 3.3,
+        "end": 3.5
+      },
+      {
+        "stage": "evaluate",
+        "label": "Run C on dev",
+        "start": 5.0,
+        "end": 5.2
+      },
+      {
+        "stage": "evaluate",
+        "label": "Run A, longer, on dev",
+        "start": 5.0,
+        "end": 5.3
+      },
+      {
+        "stage": "test",
+        "label": "Run C on test",
+        "start": 5.4,
+        "end": 5.9
+      }
+    ],
+    "series": [
+      {
+        "label": "Spend",
+        "unit": "USD",
+        "limit": 100,
+        "limit_label": "Budget",
+        "points": [
+          {
+            "at": 0,
+            "value": 0
+          },
+          {
+            "at": 0.25,
+            "value": 0.6
+          },
+          {
+            "at": 1.5,
+            "value": 19.0
+          },
+          {
+            "at": 1.7,
+            "value": 21.1
+          },
+          {
+            "at": 3.3,
+            "value": 42.1
+          },
+          {
+            "at": 3.5,
+            "value": 44.2
+          },
+          {
+            "at": 3.7,
+            "value": 44.5
+          },
+          {
+            "at": 5.0,
+            "value": 63.7
+          },
+          {
+            "at": 5.3,
+            "value": 67.9
+          },
+          {
+            "at": 5.9,
+            "value": 74.4
+          }
+        ]
+      },
+      {
+        "label": "Dev score",
+        "best": "higher",
+        "points": [
+          {
+            "at": 0.25,
+            "value": 0.41,
+            "label": "Base"
+          },
+          {
+            "at": 1.7,
+            "value": 0.58,
+            "label": "Run A"
+          },
+          {
+            "at": 3.5,
+            "value": 0.55,
+            "label": "Run B"
+          },
+          {
+            "at": 5.3,
+            "value": 0.52,
+            "label": "Run A, longer"
+          },
+          {
+            "at": 5.3,
+            "value": 0.66,
+            "label": "Run C"
+          }
+        ]
+      }
+    ]
+  }
 }

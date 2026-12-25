@@ -122,6 +122,81 @@ function validateReview(event) {
   }
 }
 
+// A replay steps through the run on the run's own stages: counts that move along declared connections and notes
+// under stages. Its steps can carry times, and then spans of work and series of numbers share that time axis.
+const CARRIED = ['data', 'prompt', 'model', 'score'];
+const STATUSES = ['passed', 'failed', 'skipped', 'recorded'];
+const plainObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const optionalText = (item, keys) => keys.every(key => item[key] === undefined || textField(item[key]));
+function validateReplay(run, known) {
+  const replay = run.replay;
+  if (!plainObject(replay) || !Array.isArray(replay.steps) || !replay.steps.length)
+    throw Error('A replay needs a nonempty steps array.');
+  const target = entry => typeof entry === 'string' ? entry : entry?.to;
+  const connections = new Set((run.stages ?? []).flatMap(stage =>
+    (stage.next ?? []).map(entry => JSON.stringify([stage.id, target(entry)]))));
+  const declared = id => typeof id === 'string' && known.has(id);
+  const time = Number.isFinite;
+  let timed = 0, last = -Infinity;
+  replay.steps.forEach((step, index) => {
+    const name = 'Replay step ' + (index + 1);
+    if (!plainObject(step) || !textField(step.label) || !optionalText(step, ['detail', 'iteration']))
+      throw Error(name + ' needs a label, and its detail and iteration must be text.');
+    const transfers = step.transfers === undefined ? [] : step.transfers, marks = step.marks === undefined ? [] : step.marks;
+    if (!Array.isArray(transfers) || !Array.isArray(marks) || !(transfers.length + marks.length))
+      throw Error(name + ' needs a transfer or a mark.');
+    for (const transfer of transfers) {
+      if (!plainObject(transfer) || !declared(transfer.source) || (transfer.target !== undefined &&
+          !(declared(transfer.target) && connections.has(JSON.stringify([transfer.source, transfer.target])))))
+        throw Error(name + ' has a transfer that does not start at a declared stage or follow a declared connection.');
+      if (!Number.isSafeInteger(transfer.count) || transfer.count < 0 || !optionalText(transfer, ['lane', 'unit', 'detail']) ||
+          (transfer.carries !== undefined && !CARRIED.includes(transfer.carries)))
+        throw Error(name + ' transfers need a nonnegative whole count, text for lane, unit, and detail, and carries of data, prompt, model, or score.');
+    }
+    for (const mark of marks)
+      if (!plainObject(mark) || !declared(mark.stage) || !textField(mark.text) || !optionalText(mark, ['lane', 'detail']) ||
+          (mark.highlight !== undefined && typeof mark.highlight !== 'boolean'))
+        throw Error(name + ' marks need a declared stage, text, and a true or false highlight.');
+    if (step.links !== undefined && !(Array.isArray(step.links) && step.links.every(link => evidenceUrl(link))))
+      throw Error(name + ' links need a label and a web URL.');
+    if (step.resources !== undefined && !(Array.isArray(step.resources) && step.resources.every(id => textField(id))))
+      throw Error(name + ' resources must be a list of resource IDs.');
+    if (step.at !== undefined) {
+      if (!time(step.at) || step.at < last) throw Error(name + ' at must be a number no earlier than the step before it.');
+      last = step.at;
+      timed++;
+    }
+  });
+  if (timed && timed !== replay.steps.length) throw Error('Give every replay step an at time, or none.');
+  if (replay.time !== undefined && !(plainObject(replay.time) && optionalText(replay.time, ['label', 'unit'])))
+    throw Error('A replay’s time needs text for its label and unit.');
+  if (replay.notes !== undefined && !(Array.isArray(replay.notes) && replay.notes.every(note => textField(note))))
+    throw Error('A replay’s notes must be a list of text.');
+  for (const key of ['spans', 'series'])
+    if (replay[key] !== undefined && !Array.isArray(replay[key])) throw Error('A replay’s ' + key + ' must be an array.');
+  const spans = replay.spans ?? [], series = replay.series ?? [];
+  if (spans.length + series.length && !timed) throw Error('A replay with spans or series needs an at time on every step.');
+  spans.forEach((span, index) => {
+    if (!plainObject(span) || !declared(span.stage) || !textField(span.label) || !time(span.start) || !time(span.end) ||
+        span.end < span.start || (span.waited_from !== undefined && !(time(span.waited_from) && span.waited_from <= span.start)) ||
+        (span.status !== undefined && !STATUSES.includes(span.status)) || !optionalText(span, ['detail']))
+      throw Error('Replay span ' + (index + 1) + ' needs a declared stage, a label, and a start no later than its end. '
+        + 'Its waited_from must be no later than its start, its status one an event can have, and its detail text.');
+  });
+  series.forEach((item, index) => {
+    let previous = -Infinity;
+    const ordered = plainObject(item) && Array.isArray(item.points) && item.points.length > 0 && item.points.every(point => {
+      const valid = plainObject(point) && time(point.at) && time(point.value) && point.at >= previous && optionalText(point, ['label']);
+      previous = point?.at;
+      return valid;
+    });
+    if (!ordered || !textField(item.label) || !optionalText(item, ['unit', 'limit_label']) ||
+        (item.limit !== undefined && !time(item.limit)) || (item.best !== undefined && !['higher', 'lower'].includes(item.best)))
+      throw Error('Replay series ' + (index + 1) + ' needs a label and points in time order, each with an at and a value. '
+        + 'Its limit must be a number and its best higher or lower.');
+  });
+}
+
 export function validate(run) {
   if (run !== null && typeof run === 'object') validateUnit(run);
   if (run?.batches !== undefined) {
@@ -162,4 +237,5 @@ export function validate(run) {
     if (event.prompts !== undefined && !(Array.isArray(event.prompts) && event.prompts.every(validPrompt)))
       throw new Error('Event ' + (index + 1) + ' prompts need a label and text or structured content.');
   });
+  if (run.replay !== undefined) validateReplay(run, known);
 }

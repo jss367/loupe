@@ -442,12 +442,22 @@ class OfflinePage(unittest.TestCase):
         self.assertIn(".diagram-layout", page)
         self.assertNotIn("export const", page)
 
+    def test_the_replay_is_inlined_with_its_styles_and_no_import_is_left(self):
+        page = loupe.oversight_page({"name": "Run", "events": []}, "http://127.0.0.1:8787")
+        script = page[page.index('<script type="module">'):]
+        for name in ("function setupFlow(", "function showFrameCaption(", "function drawTimeline(", "function diffTokens("):
+            self.assertEqual(script.count(name), 1, name)
+        # A module that two files import is pasted once, and every import of it is removed.
+        self.assertIsNone(re.search(r"^import ", script, flags=re.MULTILINE))
+        self.assertNotIn('href="/replay.css"', page)
+        self.assertIn("#place-frame", page)
+
     def test_the_inlined_modules_share_one_scope_without_repeating_a_name(self):
         # loupe.py pastes these files into one script, where a name declared twice is a syntax error.
         declared = re.compile(r"^(?:export )?(?:async )?(?:function\*?|const|let|class) +([A-Za-z_$][\w$]*)", re.MULTILINE)
         names: dict[str, str] = {}
         for module in ("oversight.mjs", "batch-compare.mjs", "batch-pairs.mjs", "run-format.mjs", "stage-diagram.mjs",
-                       "prompt-diff.mjs", "linked-run.mjs"):
+                       "prompt-diff.mjs", "linked-run.mjs", "overview-flow.mjs", "overview-frame.mjs", "run-timeline.mjs"):
             for name in declared.findall((ROOT / "web" / module).read_text()):
                 self.assertNotIn(name, names, f"{name} is declared in {module} and {names.get(name)}")
                 names[name] = module
